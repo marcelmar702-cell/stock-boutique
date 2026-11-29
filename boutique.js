@@ -49,7 +49,7 @@ confDismiss:"Retirer ce produit de l’alerte ? (Seulement s’il est fini ou re
 allGood:"✅ Aucune alerte. Tout va bien.", lowMsg:"📉 {n} produit(s) presque fini(s) (5 pièces ou moins)",
 recTitle:"Ajouter du stock",
 recHelp:"Écris ce que tu as acheté. Si le produit existe déjà, écris le même nom : Dukyo l’ajoute au même produit, avec sa nouvelle date d’expiration.",
-fName:"Nom du produit", fBoxes:"Nombre de boîtes (ou cartons) achetés",
+fName:"Nom du produit", fKind:"Type de produit (facultatif)", kNone:"Non précisé", kFood:"Alimentaire", kCos:"Cosmétique", kOther:"Autre", toRemove:"À retirer", kindOf:"Type :", fBoxes:"Nombre de boîtes (ou cartons) achetés",
 fPieces:"Nombre de pièces dans une boîte (écris 1 si tu achètes à la pièce)",
 fBoxPrice:"Prix d’achat d’une boîte entière (FC)", fSell:"Prix de vente d’une pièce (FC)",
 fDate:"Date d’expiration (laisse vide si le produit n’expire pas)", addStock:"Ajouter au stock",
@@ -81,7 +81,7 @@ confDismiss:"Kuondoa produit hii kwenye alerte ? (Kama imeisha au imeondolewa tu
 allGood:"✅ Hakuna alerte. Kila kitu kiko sawa.", lowMsg:"📉 Produits {n} karibu kuisha (pièces 5 au chini)",
 recTitle:"Ongeza stock",
 recHelp:"Andika ulichonunua. Kama produit ipo tayari, andika jina ile ile : Dukyo inaiongeza kwenye produit ile ile, na date mpya ya expiration.",
-fName:"Jina ya produit", fBoxes:"Idadi ya boîtes (au cartons) ulizonunua",
+fName:"Jina ya produit", fKind:"Aina ya produit (si unataka)", kNone:"Haijaainishwa", kFood:"Chakula", kCos:"Vipodozi", kOther:"Nyingine", toRemove:"Ondoa", kindOf:"Aina :", fBoxes:"Idadi ya boîtes (au cartons) ulizonunua",
 fPieces:"Idadi ya pièces kwenye boîte moja (andika 1 kama unanunua pièce moja moja)",
 fBoxPrice:"Bei ya kununua boîte moja nzima (FC)", fSell:"Bei ya kuuza pièce moja (FC)",
 fDate:"Date ya expiration (acha wazi kama produit haiishi)", addStock:"Ongeza kwenye stock",
@@ -141,13 +141,21 @@ async function load() {
 async function reload() { await load(); render(); }
 
 /* Un produit = un nom. Chaque arrivage avec sa date = un lot du même produit. */
+var KINDS = ["food", "cosmetic", "other"];
+function kindOpts(sel) {
+  var lab = { food: "kFood", cosmetic: "kCos", other: "kOther" };
+  return '<option value="">' + X("kNone") + "</option>" + KINDS.map(function (k) {
+    return '<option value="' + k + '"' + (sel === k ? " selected" : "") + ">" + X(lab[k]) + "</option>";
+  }).join("");
+}
 function groups() {
   var m = {}, ks = [];
   P.forEach(function (l) {
     var k = norm(l.name);
-    if (!m[k]) { m[k] = { key: k, name: l.name, lots: [], qty: 0, price: 0, last: "" }; ks.push(k); }
+    if (!m[k]) { m[k] = { key: k, name: l.name, lots: [], qty: 0, price: 0, last: "", kind: "" }; ks.push(k); }
     var g = m[k];
     g.lots.push(l); g.qty += l.quantity;
+    if (l.kind && !g.kind) { g.kind = l.kind; }
     if (String(l.created_at) > g.last) { g.last = String(l.created_at); g.price = Number(l.sell_price); }
   });
   ks.sort();
@@ -234,10 +242,11 @@ function listHtml() {
   groups().forEach(function (g) {
     if (f && norm(g.name).indexOf(f) < 0) { return; }
     h += '<div class="grp"><h4><span>' + esc(g.name) + "</span><span>" + g.qty + " " + X("pcs") + '</span></h4><div class="hint">' +
-      X("sellAt") + money(g.price) + " " + X("perPiece") + "</div>";
+      X("sellAt") + money(g.price) + " " + X("perPiece") + "</div>" +
+      '<div class="hint">' + X("kindOf") + ' <select class="champ" data-kindg="' + esc(g.key) + '" style="width:auto;display:inline-block">' + kindOpts(g.kind) + "</select></div>";
     g.lots.forEach(function (l) {
       h += '<div class="lot"><span>' + qtyText(l) +
-        (l.expiry_date ? "<br><small>" + fmt(l.expiry_date) + "</small>" + expTag(dleft(l.expiry_date)) : "") +
+        (l.expiry_date ? "<br><small>" + fmt(l.expiry_date) + "</small>" + expTag(dleft(l.expiry_date)) + (dleft(l.expiry_date) < 0 && l.quantity > 0 ? ' <b class="rouge">⚠ ' + X("toRemove") + "</b>" : "") : "") +
         "<br><small>" + X("costPiece") + money(l.buy_price) + " " + X("perPiece") + '</small></span>' +
         '<button class="small" type="button" data-s="dellot" data-id="' + l.id + '">' + X("suppr") + "</button></div>";
     });
@@ -256,6 +265,7 @@ function vProd() {
   var dl = groups().map(function (g) { return '<option value="' + esc(g.name) + '">'; }).join("");
   return "<h3>" + X("recTitle") + '</h3><p class="hint">' + X("recHelp") + "</p>" +
     '<label class="lb" for="sNom">' + X("fName") + '</label><input id="sNom" list="dlNom" autocomplete="off"><datalist id="dlNom">' + dl + "</datalist>" +
+    '<label class="lb" for="sType">' + X("fKind") + '</label><select id="sType" class="champ">' + kindOpts("") + "</select>" +
     '<label class="lb" for="sBoites">' + X("fBoxes") + '</label><input id="sBoites" type="number" inputmode="numeric" value="1">' +
     '<label class="lb" for="sPieces">' + X("fPieces") + '</label><input id="sPieces" type="number" inputmode="numeric" value="1">' +
     '<label class="lb" for="sPrixBoite">' + X("fBoxPrice") + '</label><input id="sPrixBoite" type="number" inputmode="decimal">' +
@@ -271,7 +281,7 @@ async function addLot() {
   var bx = parseInt($x("sBoites").value, 10), pc = parseInt($x("sPieces").value, 10);
   var bp = parseFloat($x("sPrixBoite").value), sp = parseFloat($x("sPrixVente").value);
   if (!(bx >= 1) || !(pc >= 1) || !(bp >= 0) || !(sp >= 0)) { return msg(X("badNum")); }
-  var unit = bp / pc, qty = bx * pc, date = $x("sDate").value || null;
+  var unit = bp / pc, qty = bx * pc, date = $x("sDate").value || null, kind = $x("sType").value || null;
   if (sp < unit && !confirm(X("confLoss"))) { return; }
   var k = norm(name), same = P.filter(function (l) { return norm(l.name) === k; });
   if (same.length) { name = same[0].name; }
@@ -279,8 +289,9 @@ async function addLot() {
     return (l.expiry_date || null) === date && Math.abs(Number(l.buy_price) - unit) < 0.005 && (l.pieces_per_box || 1) === pc;
   })[0];
   var r;
-  if (twin) { r = await db.from("products").update({ quantity: twin.quantity + qty, sell_price: sp }).eq("id", twin.id); }
-  else { r = await db.from("products").insert({ shop_id: shopId, name: name, quantity: qty, expiry_date: date, buy_price: unit, sell_price: sp, pieces_per_box: pc }); }
+  if (twin) { var up = { quantity: twin.quantity + qty, sell_price: sp }; if (kind) { up.kind = kind; }
+    r = await db.from("products").update(up).eq("id", twin.id); }
+  else { r = await db.from("products").insert({ shop_id: shopId, name: name, quantity: qty, expiry_date: date, buy_price: unit, sell_price: sp, pieces_per_box: pc, kind: kind }); }
   if (r.error) { return msg(r.error.message); }
   await reload();
 }
@@ -515,6 +526,11 @@ document.addEventListener("change", async function (e) {
     if (!confirm(X("confDismiss"))) { t.checked = false; return; }
     var r = await db.from("products").update({ alert_off: true }).eq("id", t.dataset.id);
     if (r.error) { t.checked = false; return msg(r.error.message); }
+    await reload();
+  } else if (t.dataset && t.dataset.kindg !== undefined) {
+    var ids = P.filter(function (l) { return norm(l.name) === t.dataset.kindg; }).map(function (l) { return l.id; });
+    var rk = await db.from("products").update({ kind: t.value || null }).in("id", ids);
+    if (rk.error) { return msg(rk.error.message); }
     await reload();
   } else if (t.id === "vProd") {
     var g = vSel();
