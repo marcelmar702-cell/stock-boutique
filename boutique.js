@@ -49,7 +49,7 @@ confDismiss:"Retirer ce produit de l’alerte ? (Seulement s’il est fini ou re
 allGood:"✅ Aucune alerte. Tout va bien.", lowMsg:"📉 {n} produit(s) presque fini(s) (5 pièces ou moins)",
 recTitle:"Ajouter du stock",
 recHelp:"Écris ce que tu as acheté. Si le produit existe déjà, écris le même nom : Dukyo l’ajoute au même produit, avec sa nouvelle date d’expiration.",
-fName:"Nom du produit", fKind:"Type de produit (facultatif)", kAll:"Tous les types", vSearch:"Tape les premières lettres du produit", noMatch:"Aucun produit trouvé", removeTitle:"⚠ À retirer (expirés)", kNone:"Non précisé", kFood:"Alimentaire", kCos:"Cosmétique", kOther:"Autre", toRemove:"À retirer", kindOf:"Type :", fBoxes:"Nombre de boîtes (ou cartons) achetés",
+fName:"Nom du produit", fKind:"Type de produit (facultatif)", triBy:"Trier par", triAlpha:"Ordre alphabétique (A-Z)", triQty:"Plus grande quantité d’abord", triExp:"Expire le plus proche d’abord", kAll:"Tous les types", firstBtn:"📋 À vendre d’abord", firstTitle:"À vendre d’abord", firstHelp:"Produits dont un lot expire dans 30 jours ou moins. Vends d’abord ce lot-là.", firstNone:"Rien à vendre en urgence. 👍", firstBack:"← Accueil", firstDate:"Date la plus proche :", firstQty:"Pièces de ce lot :", vSearch:"Tape les premières lettres du produit", noMatch:"Aucun produit trouvé", removeTitle:"⚠ À retirer (expirés)", kNone:"Non précisé", kFood:"Alimentaire", kCos:"Cosmétique", kOther:"Autre", toRemove:"À retirer", kindOf:"Type :", fBoxes:"Nombre de boîtes (ou cartons) achetés",
 fPieces:"Nombre de pièces dans une boîte (écris 1 si tu achètes à la pièce)",
 fBoxPrice:"Prix d’achat d’une boîte entière (FC)", fSell:"Prix de vente d’une pièce (FC)",
 fDate:"Date d’expiration (laisse vide si le produit n’expire pas)", addStock:"Ajouter au stock",
@@ -81,7 +81,7 @@ confDismiss:"Kuondoa produit hii kwenye alerte ? (Kama imeisha au imeondolewa tu
 allGood:"✅ Hakuna alerte. Kila kitu kiko sawa.", lowMsg:"📉 Produits {n} karibu kuisha (pièces 5 au chini)",
 recTitle:"Ongeza stock",
 recHelp:"Andika ulichonunua. Kama produit ipo tayari, andika jina ile ile : Dukyo inaiongeza kwenye produit ile ile, na date mpya ya expiration.",
-fName:"Jina ya produit", fKind:"Aina ya produit (si unataka)", kAll:"Aina zote", vSearch:"Andika herufi za kwanza za produit", noMatch:"Hakuna produit iliyopatikana", removeTitle:"⚠ Ondoa (zimeisha)", kNone:"Haijaainishwa", kFood:"Chakula", kCos:"Vipodozi", kOther:"Nyingine", toRemove:"Ondoa", kindOf:"Aina :", fBoxes:"Idadi ya boîtes (au cartons) ulizonunua",
+fName:"Jina ya produit", fKind:"Aina ya produit (si unataka)", triBy:"Panga kwa", triAlpha:"Alfabeti (A-Z)", triQty:"Wingi kwanza", triExp:"Inayoisha karibu kwanza", kAll:"Aina zote", firstBtn:"📋 Za kuuza kwanza", firstTitle:"Za kuuza kwanza", firstHelp:"Produits zenye lot inayoisha ndani ya siku 30 au chini. Uza lot hiyo kwanza.", firstNone:"Hakuna cha haraka. 👍", firstBack:"← Accueil", firstDate:"Tarehe ya karibu :", firstQty:"Pièces za lot hii :", vSearch:"Andika herufi za kwanza za produit", noMatch:"Hakuna produit iliyopatikana", removeTitle:"⚠ Ondoa (zimeisha)", kNone:"Haijaainishwa", kFood:"Chakula", kCos:"Vipodozi", kOther:"Nyingine", toRemove:"Ondoa", kindOf:"Aina :", fBoxes:"Idadi ya boîtes (au cartons) ulizonunua",
 fPieces:"Idadi ya pièces kwenye boîte moja (andika 1 kama unanunua pièce moja moja)",
 fBoxPrice:"Bei ya kununua boîte moja nzima (FC)", fSell:"Bei ya kuuza pièce moja (FC)",
 fDate:"Date ya expiration (acha wazi kama produit haiishi)", addStock:"Ongeza kwenye stock",
@@ -148,6 +148,25 @@ function kindOpts(sel) {
     return '<option value="' + k + '"' + (sel === k ? " selected" : "") + ">" + X(lab[k]) + "</option>";
   }).join("");
 }
+var SORT = localStorage.getItem("dukyoSort") || "alpha";
+function firstExp(g) {
+  var m = "9999";
+  g.lots.forEach(function (l) { if (l.quantity > 0 && l.expiry_date && l.expiry_date < m) { m = l.expiry_date; } });
+  return m;
+}
+function sortGroups(a) {
+  return a.sort(function (x, y) {
+    if (SORT === "qty" && x.qty !== y.qty) { return y.qty - x.qty; }
+    if (SORT === "exp") { var ex = firstExp(x), ey = firstExp(y); if (ex !== ey) { return ex < ey ? -1 : 1; } }
+    return x.key < y.key ? -1 : x.key > y.key ? 1 : 0;
+  });
+}
+function triHtml() {
+  return '<label class="lb" for="tri">' + X("triBy") + '</label><select id="tri" class="champ">' +
+    [["alpha", "triAlpha"], ["qty", "triQty"], ["exp", "triExp"]].map(function (o) {
+      return '<option value="' + o[0] + '"' + (SORT === o[0] ? " selected" : "") + ">" + X(o[1]) + "</option>";
+    }).join("") + "</select>";
+}
 function groups() {
   var m = {}, ks = [];
   P.forEach(function (l) {
@@ -159,11 +178,12 @@ function groups() {
     if (String(l.created_at) > g.last) { g.last = String(l.created_at); g.price = Number(l.sell_price); }
   });
   ks.sort();
-  return ks.map(function (k) {
+  var out = ks.map(function (k) {
     var g = m[k];
     g.lots.sort(function (a, b) { return (a.expiry_date || "9999") < (b.expiry_date || "9999") ? -1 : 1; });
     return g;
   });
+  return sortGroups(out);
 }
 /* Vente : le lot qui expire en premier part en premier, un lot expiré ne se vend pas. */
 function eligible(g) {
@@ -223,13 +243,32 @@ function alertBlock() {
     '<div class="tblw"><table class="tbl"><tr><th>' + X("thProd") + "</th><th>" + X("thQty") + "</th><th>" + X("thDays") + "</th></tr>" + rows + "</table></div>" +
     '<button class="link" type="button" data-s="hideExp">' + X("hide") + "</button>";
 }
+function firstList() {
+  var r = [];
+  groups().forEach(function (g) {
+    var l = eligible(g).filter(function (x) { return !x.alert_off && x.expiry_date && dleft(x.expiry_date) <= 30; })[0];
+    if (l) { r.push({ g: g, l: l, d: dleft(l.expiry_date) }); }
+  });
+  r.sort(function (a, b) { return a.d !== b.d ? a.d - b.d : (a.g.key < b.g.key ? -1 : 1); });
+  return r;
+}
+function vFirst() {
+  var r = firstList();
+  var h = '<button class="link" type="button" data-s="nav" data-v="home">' + X("firstBack") + "</button><h3>" + X("firstTitle") + '</h3><p class="hint">' + X("firstHelp") + "</p>";
+  if (!r.length) { h += '<div class="okmsg">' + X("firstNone") + "</div>"; }
+  r.forEach(function (a) {
+    h += '<div class="grp"><h4><span>' + esc(a.g.name) + "</span><span class=\"" + (a.d <= 7 ? "rouge" : "orange") + "\">" + (a.d === 0 ? X("todayWord") : X("daysN", { n: a.d })) + "</span></h4>" +
+      '<div class="hint">' + X("firstDate") + " <b>" + fmt(a.l.expiry_date) + "</b><br>" + X("firstQty") + " <b>" + a.l.quantity + " " + X("pcs") + "</b></div></div>";
+  });
+  return h + expiredHtml();
+}
 function vHome() {
   var gs = groups(), value = 0, low = 0, sales = 0, gain = 0, owed = 0;
   P.forEach(function (l) { if (l.quantity > 0) { value += l.quantity * Number(l.buy_price); } });
   gs.forEach(function (g) { if (g.qty <= 5) { low++; } });
   SL.forEach(function (s) { sales += Number(s.amount); gain += Number(s.amount) - Number(s.cost || 0); });
   D.forEach(function (d) { if (!d.paid) { owed += Number(d.amount); } });
-  var h = alertBlock();
+  var h = '<button class="main" type="button" data-s="nav" data-v="first">' + X("firstBtn") + "</button>" + alertBlock();
   if (low) { h += '<div class="lowmsg">' + X("lowMsg", { n: low }) + "</div>"; }
   h += '<div class="stats">' + stat(gs.length, "stProd") + stat(money(value), "stValue") + stat(money(sales), "stSales") +
     stat(money(gain), "stProfit") + stat(money(owed), "stDebts") + "</div>";
@@ -273,7 +312,7 @@ function vProd() {
     '<label class="lb" for="sDate">' + X("fDate") + '</label><input id="sDate" type="date">' +
     '<p class="hint" id="sResume"></p>' +
     '<button class="main" type="button" data-s="addlot">' + X("addStock") + "</button>" +
-    '<input id="fProd" style="margin-top:18px" placeholder="' + esc(X("search")) + '"><div id="listProd">' + listHtml() + "</div>";
+    triHtml() + '<input id="fProd" style="margin-top:6px" placeholder="' + esc(X("search")) + '"><div id="listProd">' + listHtml() + "</div>";
 }
 async function addLot() {
   var name = $x("sNom").value.trim();
@@ -342,7 +381,7 @@ function vVen() {
     h += expiredHtml() +
       '<label class="lb" for="vType">' + X("fKind") + '</label><select id="vType" class="champ"><option value="">' + X("kAll") + "</option>" +
       kindOpts("").replace('<option value="">' + X("kNone") + "</option>", "") + "</select>" +
-      '<label class="lb" for="vRech">' + X("sProd") + '</label><input id="vRech" placeholder="' + esc(X("vSearch")) + '" autocomplete="off">' +
+      triHtml() + '<label class="lb" for="vRech">' + X("sProd") + '</label><input id="vRech" placeholder="' + esc(X("vSearch")) + '" autocomplete="off">' +
       '<select id="vProd" class="champ" size="5">' + vOpts() + "</select>" +
       '<label class="lb" for="vQte">' + X("sQty") + '</label><input id="vQte" type="number" inputmode="numeric" value="1">' +
       '<label class="lb" for="vPrix">' + X("sPrice") + '</label><input id="vPrix" type="number" inputmode="decimal" value="' + gs[0].price + '">' +
@@ -505,7 +544,7 @@ async function paintEvo() {
 
 /* ---------- Affichage ---------- */
 function render() {
-  var views = { home: vHome, prod: vProd, ven: vVen, det: vDet, stat: vStat };
+  var views = { home: vHome, prod: vProd, ven: vVen, det: vDet, stat: vStat, first: vFirst };
   if (V === "abo") {
     $x("shopView").classList.add("hidden");
     if (typeof onglet === "function") { onglet("pAbo"); }
@@ -530,6 +569,7 @@ afficher = async function () {
     await load();
     $x("shopBar").classList.remove("hidden");
     document.body.classList.add("hasbar2");
+    if (location.hash === "#vendre") { V = "first"; history.replaceState(null, "", location.pathname + location.search); }
     render();
   }
 };
@@ -559,6 +599,9 @@ document.addEventListener("change", async function (e) {
     var rk = await db.from("products").update({ kind: t.value || null }).in("id", ids);
     if (rk.error) { return msg(rk.error.message); }
     await reload();
+  } else if (t.id === "tri") {
+    SORT = t.value; localStorage.setItem("dukyoSort", SORT);
+    if ($x("vProd")) { vFill(); } else if ($x("listProd")) { $x("listProd").innerHTML = listHtml(); }
   } else if (t.id === "vType") {
     vFill();
   } else if (t.id === "vProd") {
