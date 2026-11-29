@@ -49,7 +49,7 @@ confDismiss:"Retirer ce produit de l’alerte ? (Seulement s’il est fini ou re
 allGood:"✅ Aucune alerte. Tout va bien.", lowMsg:"📉 {n} produit(s) presque fini(s) (5 pièces ou moins)",
 recTitle:"Ajouter du stock",
 recHelp:"Écris ce que tu as acheté. Si le produit existe déjà, écris le même nom : Dukyo l’ajoute au même produit, avec sa nouvelle date d’expiration.",
-fName:"Nom du produit", fKind:"Type de produit (facultatif)", kNone:"Non précisé", kFood:"Alimentaire", kCos:"Cosmétique", kOther:"Autre", toRemove:"À retirer", kindOf:"Type :", fBoxes:"Nombre de boîtes (ou cartons) achetés",
+fName:"Nom du produit", fKind:"Type de produit (facultatif)", kAll:"Tous les types", vSearch:"Tape les premières lettres du produit", noMatch:"Aucun produit trouvé", removeTitle:"⚠ À retirer (expirés)", kNone:"Non précisé", kFood:"Alimentaire", kCos:"Cosmétique", kOther:"Autre", toRemove:"À retirer", kindOf:"Type :", fBoxes:"Nombre de boîtes (ou cartons) achetés",
 fPieces:"Nombre de pièces dans une boîte (écris 1 si tu achètes à la pièce)",
 fBoxPrice:"Prix d’achat d’une boîte entière (FC)", fSell:"Prix de vente d’une pièce (FC)",
 fDate:"Date d’expiration (laisse vide si le produit n’expire pas)", addStock:"Ajouter au stock",
@@ -81,7 +81,7 @@ confDismiss:"Kuondoa produit hii kwenye alerte ? (Kama imeisha au imeondolewa tu
 allGood:"✅ Hakuna alerte. Kila kitu kiko sawa.", lowMsg:"📉 Produits {n} karibu kuisha (pièces 5 au chini)",
 recTitle:"Ongeza stock",
 recHelp:"Andika ulichonunua. Kama produit ipo tayari, andika jina ile ile : Dukyo inaiongeza kwenye produit ile ile, na date mpya ya expiration.",
-fName:"Jina ya produit", fKind:"Aina ya produit (si unataka)", kNone:"Haijaainishwa", kFood:"Chakula", kCos:"Vipodozi", kOther:"Nyingine", toRemove:"Ondoa", kindOf:"Aina :", fBoxes:"Idadi ya boîtes (au cartons) ulizonunua",
+fName:"Jina ya produit", fKind:"Aina ya produit (si unataka)", kAll:"Aina zote", vSearch:"Andika herufi za kwanza za produit", noMatch:"Hakuna produit iliyopatikana", removeTitle:"⚠ Ondoa (zimeisha)", kNone:"Haijaainishwa", kFood:"Chakula", kCos:"Vipodozi", kOther:"Nyingine", toRemove:"Ondoa", kindOf:"Aina :", fBoxes:"Idadi ya boîtes (au cartons) ulizonunua",
 fPieces:"Idadi ya pièces kwenye boîte moja (andika 1 kama unanunua pièce moja moja)",
 fBoxPrice:"Bei ya kununua boîte moja nzima (FC)", fSell:"Bei ya kuuza pièce moja (FC)",
 fDate:"Date ya expiration (acha wazi kama produit haiishi)", addStock:"Ongeza kwenye stock",
@@ -305,6 +305,29 @@ function vTotal() {
   var q = parseInt($x("vQte").value, 10) || 0, p = parseFloat($x("vPrix").value) || 0;
   $x("vTotal").textContent = X("sTotal") + money(q * p);
 }
+function vOpts(ty, q) {
+  ty = ty || ""; q = norm(q || "");
+  var gs = groups().filter(function (x) {
+    return sellable(x) > 0 && (!ty || x.kind === ty) && (!q || norm(x.name).indexOf(q) >= 0);
+  });
+  if (!gs.length) { return '<option value="" disabled>' + X("noMatch") + "</option>"; }
+  return gs.map(function (x, i) { return '<option value="' + esc(x.key) + '"' + (i === 0 ? " selected" : "") + ">" + esc(x.name) + " (" + sellable(x) + ")</option>"; }).join("");
+}
+function vFill() {
+  $x("vProd").innerHTML = vOpts($x("vType").value, $x("vRech").value);
+  var g = vSel();
+  if (g) { $x("vPrix").value = g.price; }
+  vTotal();
+}
+function expiredHtml() {
+  var r = "";
+  groups().forEach(function (g) {
+    var n = 0;
+    g.lots.forEach(function (l) { var d = dleft(l.expiry_date); if (d !== null && d < 0 && l.quantity > 0) { n += l.quantity; } });
+    if (n) { r += "<div>" + esc(g.name) + " : " + n + " " + X("pcs") + "</div>"; }
+  });
+  return r ? '<div class="grp"><h4><span class="rouge">' + X("removeTitle") + "</span></h4>" + r + "</div>" : "";
+}
 function vVen() {
   var gs = groups().filter(function (x) { return sellable(x) > 0; });
   var tot = 0, gain = 0, rows = "";
@@ -316,8 +339,11 @@ function vVen() {
   var h = "<h3>" + X("bVen") + "</h3>";
   if (!gs.length) { h += '<p class="hint">' + X("noSellable") + "</p>"; }
   else {
-    h += '<label class="lb" for="vProd">' + X("sProd") + '</label><select id="vProd" class="champ">' +
-      gs.map(function (x) { return '<option value="' + esc(x.key) + '">' + esc(x.name) + " (" + sellable(x) + ")</option>"; }).join("") + "</select>" +
+    h += expiredHtml() +
+      '<label class="lb" for="vType">' + X("fKind") + '</label><select id="vType" class="champ"><option value="">' + X("kAll") + "</option>" +
+      kindOpts("").replace('<option value="">' + X("kNone") + "</option>", "") + "</select>" +
+      '<label class="lb" for="vRech">' + X("sProd") + '</label><input id="vRech" placeholder="' + esc(X("vSearch")) + '" autocomplete="off">' +
+      '<select id="vProd" class="champ" size="5">' + vOpts() + "</select>" +
       '<label class="lb" for="vQte">' + X("sQty") + '</label><input id="vQte" type="number" inputmode="numeric" value="1">' +
       '<label class="lb" for="vPrix">' + X("sPrice") + '</label><input id="vPrix" type="number" inputmode="decimal" value="' + gs[0].price + '">' +
       '<p class="hint" id="vTotal"></p><button class="main" type="button" data-s="sell">' + X("sellBtn") + "</button>";
@@ -519,6 +545,7 @@ document.addEventListener("input", function (e) {
   if (id === "sBoites" || id === "sPieces" || id === "sPrixBoite" || id === "sPrixVente") { resume(); }
   else if (id === "fProd") { $x("listProd").innerHTML = listHtml(); }
   else if (id === "vQte" || id === "vPrix") { vTotal(); }
+  else if (id === "vRech") { vFill(); }
 });
 document.addEventListener("change", async function (e) {
   var t = e.target;
@@ -532,6 +559,8 @@ document.addEventListener("change", async function (e) {
     var rk = await db.from("products").update({ kind: t.value || null }).in("id", ids);
     if (rk.error) { return msg(rk.error.message); }
     await reload();
+  } else if (t.id === "vType") {
+    vFill();
   } else if (t.id === "vProd") {
     var g = vSel();
     if (g) { $x("vPrix").value = g.price; vTotal(); }
