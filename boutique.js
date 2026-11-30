@@ -148,18 +148,11 @@ function kindOpts(sel) {
     return '<option value="' + k + '"' + (sel === k ? " selected" : "") + ">" + X(lab[k]) + "</option>";
   }).join("");
 }
-var SORT = localStorage.getItem("dukyoSort") || "alpha";
+var SORT = localStorage.getItem("dukyoSort") || "alpha", FKIND = "";
 function firstExp(g) {
   var m = "9999";
   g.lots.forEach(function (l) { if (l.quantity > 0 && l.expiry_date && l.expiry_date < m) { m = l.expiry_date; } });
   return m;
-}
-function sortGroups(a) {
-  return a.sort(function (x, y) {
-    if (SORT === "qty" && x.qty !== y.qty) { return y.qty - x.qty; }
-    if (SORT === "exp") { var ex = firstExp(x), ey = firstExp(y); if (ex !== ey) { return ex < ey ? -1 : 1; } }
-    return x.key < y.key ? -1 : x.key > y.key ? 1 : 0;
-  });
 }
 function triHtml() {
   return '<label class="lb" for="tri">' + X("triBy") + '</label><select id="tri" class="champ">' +
@@ -183,7 +176,7 @@ function groups() {
     g.lots.sort(function (a, b) { return (a.expiry_date || "9999") < (b.expiry_date || "9999") ? -1 : 1; });
     return g;
   });
-  return sortGroups(out);
+  return out;
 }
 /* Vente : le lot qui expire en premier part en premier, un lot expiré ne se vend pas. */
 function eligible(g) {
@@ -249,12 +242,19 @@ function firstList() {
     var l = eligible(g).filter(function (x) { return !x.alert_off && x.expiry_date && dleft(x.expiry_date) <= 30; })[0];
     if (l) { r.push({ g: g, l: l, d: dleft(l.expiry_date) }); }
   });
-  r.sort(function (a, b) { return a.d !== b.d ? a.d - b.d : (a.g.key < b.g.key ? -1 : 1); });
+  if (FKIND) { r = r.filter(function (a) { return a.g.kind === FKIND; }); }
+  r.sort(function (a, b) {
+    if (SORT === "qty" && a.l.quantity !== b.l.quantity) { return b.l.quantity - a.l.quantity; }
+    if (SORT === "exp" && a.d !== b.d) { return a.d - b.d; }
+    return a.g.key < b.g.key ? -1 : a.g.key > b.g.key ? 1 : 0;
+  });
   return r;
 }
 function vFirst() {
   var r = firstList();
-  var h = '<button class="link" type="button" data-s="nav" data-v="home">' + X("firstBack") + "</button><h3>" + X("firstTitle") + '</h3><p class="hint">' + X("firstHelp") + "</p>";
+  var h = '<button class="link" type="button" data-s="nav" data-v="home">' + X("firstBack") + "</button><h3>" + X("firstTitle") + '</h3><p class="hint">' + X("firstHelp") + "</p>" + triHtml() +
+    '<label class="lb" for="fKindF">' + X("fKind") + '</label><select id="fKindF" class="champ"><option value="">' + X("kAll") + "</option>" +
+    kindOpts(FKIND).replace('<option value="">' + X("kNone") + "</option>", "") + "</select>";
   if (!r.length) { h += '<div class="okmsg">' + X("firstNone") + "</div>"; }
   r.forEach(function (a) {
     h += '<div class="grp"><h4><span>' + esc(a.g.name) + "</span><span class=\"" + (a.d <= 7 ? "rouge" : "orange") + "\">" + (a.d === 0 ? X("todayWord") : X("daysN", { n: a.d })) + "</span></h4>" +
@@ -312,7 +312,7 @@ function vProd() {
     '<label class="lb" for="sDate">' + X("fDate") + '</label><input id="sDate" type="date">' +
     '<p class="hint" id="sResume"></p>' +
     '<button class="main" type="button" data-s="addlot">' + X("addStock") + "</button>" +
-    triHtml() + '<input id="fProd" style="margin-top:6px" placeholder="' + esc(X("search")) + '"><div id="listProd">' + listHtml() + "</div>";
+    '<input id="fProd" style="margin-top:18px" placeholder="' + esc(X("search")) + '"><div id="listProd">' + listHtml() + "</div>";
 }
 async function addLot() {
   var name = $x("sNom").value.trim();
@@ -381,7 +381,7 @@ function vVen() {
     h += expiredHtml() +
       '<label class="lb" for="vType">' + X("fKind") + '</label><select id="vType" class="champ"><option value="">' + X("kAll") + "</option>" +
       kindOpts("").replace('<option value="">' + X("kNone") + "</option>", "") + "</select>" +
-      triHtml() + '<label class="lb" for="vRech">' + X("sProd") + '</label><input id="vRech" placeholder="' + esc(X("vSearch")) + '" autocomplete="off">' +
+      '<label class="lb" for="vRech">' + X("sProd") + '</label><input id="vRech" placeholder="' + esc(X("vSearch")) + '" autocomplete="off">' +
       '<select id="vProd" class="champ" size="5">' + vOpts() + "</select>" +
       '<label class="lb" for="vQte">' + X("sQty") + '</label><input id="vQte" type="number" inputmode="numeric" value="1">' +
       '<label class="lb" for="vPrix">' + X("sPrice") + '</label><input id="vPrix" type="number" inputmode="decimal" value="' + gs[0].price + '">' +
@@ -601,7 +601,9 @@ document.addEventListener("change", async function (e) {
     await reload();
   } else if (t.id === "tri") {
     SORT = t.value; localStorage.setItem("dukyoSort", SORT);
-    if ($x("vProd")) { vFill(); } else if ($x("listProd")) { $x("listProd").innerHTML = listHtml(); }
+    render();
+  } else if (t.id === "fKindF") {
+    FKIND = t.value; render();
   } else if (t.id === "vType") {
     vFill();
   } else if (t.id === "vProd") {
