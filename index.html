@@ -303,7 +303,7 @@ function basculeTheme(){
   appliquerTheme();
 }
 function langue(l){
-  L = l; localStorage.setItem("lang", l);if (shopId) { db.from("shops").update({ lang: l }).eq("id", shopId); }
+  L = l; localStorage.setItem("lang", l);if (shopId) { db.from("shops").update({ lang: l }).eq("id", shopId).then(function () {}); }
   document.documentElement.lang = l === "sw" ? "sw" : "fr";
   document.querySelectorAll("[data-t]").forEach(e => e.textContent = T[l][e.dataset.t]);
   $("btn-fr").className = l === "fr" ? "on" : "";
@@ -538,7 +538,7 @@ async function afficher(){
   const { data, error } = await db.from("shops").select("id,name").eq("owner_id", session.user.id).limit(1);
   if (error) { msg(error.message); $("auth").classList.remove("hidden"); return; }
   if (data.length === 0) { $("creer").classList.remove("hidden"); return; }
-  shopId = data[0].id; shopNom = data[0].name;db.from("shops").update({ lang: L }).eq("id", shopId);
+  shopId = data[0].id; shopNom = data[0].name;db.from("shops").update({ lang: L }).eq("id", shopId).then(function () {});
   $("titre").textContent = shopNom;
   $("wNom").textContent = shopNom;
   if (!localStorage.getItem("vu_" + shopId)) { $("bienvenue").classList.remove("hidden"); return; }
