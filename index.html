@@ -303,7 +303,7 @@ function basculeTheme(){
   appliquerTheme();
 }
 function langue(l){
-  L = l; localStorage.setItem("lang", l);if (shopId) { db.from("shops").update({ lang: l }).eq("id", shopId).then(r => { alert("lang=" + l + " erreur=" + (r.error ? r.error.message : "aucune")); }); } else { alert("shopId vide"); }
+  L = l; localStorage.setItem("lang", l);if (shopId) { db.from("shops").update({ lang: l }).eq("id", shopId); }
   document.documentElement.lang = l === "sw" ? "sw" : "fr";
   document.querySelectorAll("[data-t]").forEach(e => e.textContent = T[l][e.dataset.t]);
   $("btn-fr").className = l === "fr" ? "on" : "";
