@@ -76,10 +76,10 @@ eTop:"Produits qui rapportent le plus (30 jours)", eNone:"Pas encore de ventes. 
 micName:"🎤 Dire le nom", micPrice:"🎤 Dire le prix total", micListen:"🎤 J’écoute…",
 micNone:"Le micro n’est pas disponible sur ce navigateur. Utilise les champs ci-dessous.",
 micDenied:"Autorise le micro pour Dukyo, puis réessaie.", micNoSpeech:"Je n’ai rien entendu. Réessaie.",
-micErr:"Le micro a échoué ({e}). Réessaie.", micNet:"Pas d’internet : la reconnaissance vocale en a besoin. Vérifie ta connexion.", micNoMic:"Aucun micro détecté sur ce téléphone.", micLang:"Ce téléphone ne comprend pas cette langue vocale. Utilise les champs ci-dessous.", micBusy:"Le micro est déjà utilisé par une autre application. Ferme-la puis réessaie.", micHeard:"Compris : « {t} »",
+micErr:"Le micro a échoué ({e}). Réessaie.", micNet:"Pas d’internet : la reconnaissance vocale en a besoin. Vérifie ta connexion.", micNoMic:"Aucun micro détecté sur ce téléphone.", micLang:"Ce téléphone ne comprend pas cette langue vocale. Utilise les champs ci-dessous.", micBusy:"Le micro est déjà utilisé par une autre application. Ferme-la puis réessaie.", micLetter:"Produits qui commencent par « {t} ». Touche le bon dans la liste.", micNoLetter:"Aucun produit ne commence par « {t} ».", gBtn:"🎤 Remplir en parlant", gBtnDate:"🎤 Dire la date", gListen:"🎤 J’écoute… (touche pour arrêter)", gName:"Dis le nom du produit.", gBoxes:"Combien de boîtes ?", gPieces:"Combien de pièces dans une boîte ?", gBoxPrice:"Prix d’achat d’une boîte ?", gSell:"Prix de vente d’une pièce ?", gDate:"Date d’expiration ? (dis « pas de date » si le produit n’expire pas)", gOk:"Compris : {t}.", gBad:"J’ai entendu « {t} ». Je n’ai pas compris, redis.", gNothing:"Je n’ai rien entendu.", gStopped:"J’arrête. Remplis le champ à la main ou touche le micro pour recommencer.", gDone:"Vérifie les champs puis touche « Ajouter au stock ».", gNoDate:"Pas de date d’expiration", micHeard:"Compris : « {t} »",
 micNameDigits:"Le nom du produit ne peut pas être fait seulement de chiffres. J’ai entendu : « {t} »",
 micNameLetters:"Le nom doit contenir seulement des lettres. J’ai entendu : « {t} »",
-micPriceBad:"Dis le prix avec des chiffres seulement (exemple : 1500). J’ai entendu : « {t} »",
+micPriceBad:"Dis le prix total en français, par exemple : mille cinq cents. J’ai entendu : « {t} »",
 micNoProd:"Aucun produit à vendre ne correspond à « {t} ».",
 micMany:"Plusieurs produits correspondent à « {t} ». Touche le bon dans la liste.",
 micPickFirst:"Prix noté : {p}. Dis maintenant le nom du produit (ou touche-le dans la liste).",
@@ -100,19 +100,19 @@ confDismiss:"Kuondoa produit hii kwenye alerte ? (Kama imeisha au imeondolewa tu
 allGood:"✅ Hakuna alerte. Kila kitu kiko sawa.", lowMsg:"📉 Produits {n} karibu kuisha (pièces 5 au chini)",
 recTitle:"Ongeza stock",
 recHelp:"Andika ulichonunua. Kama produit ipo tayari, andika jina ile ile : Dukyo inaiongeza kwenye produit ile ile, na date mpya ya expiration.",
-fName:"Jina ya produit", fKind:"Aina ya produit (si unataka)", triBy:"Panga kwa", triAlpha:"Alfabeti (A-Z)", triQty:"Wingi kwanza", triExp:"Inayoisha karibu kwanza", kAll:"Aina zote", firstBtn:"📋 Za kuuza kwanza", firstTitle:"Za kuuza kwanza", firstHelp:"Produits zenye lot inayoisha ndani ya siku 30 au chini. Uza lot hiyo kwanza.", firstNone:"Hakuna cha haraka. 👍", firstBack:"← Accueil", firstDate:"Tarehe ya karibu :", firstQty:"Pièces za lot hii :", vSearch:"Andika herufi za kwanza za produit", noMatch:"Hakuna produit iliyopatikana", removeTitle:"⚠ Ondoa (zimeisha)", kNone:"Haijaainishwa", kFood:"Chakula", kCos:"Vipodozi", kOther:"Nyingine", toRemove:"Ondoa", kindOf:"Aina :", fBoxes:"Idadi ya boîtes (au cartons) ulizonunua",
+fName:"Jina ya produit", fKind:"Aina ya produit (si unataka)", triBy:"Panga kwa", triAlpha:"Alfabeti (A-Z)", triQty:"Wingi kwanza", triExp:"Inayoisha karibu kwanza", kAll:"Aina zote", firstBtn:"📋 Za kuuzisha kwanza", firstTitle:"Za kuuzisha kwanza", firstHelp:"Produits zenye lot inayoisha ndani ya siku 30 au chini. Uzisha lot hiyo kwanza.", firstNone:"Hakuna cha haraka. 👍", firstBack:"← Accueil", firstDate:"Tarehe ya karibu :", firstQty:"Pièces za lot hii :", vSearch:"Andika herufi za kwanza za produit", noMatch:"Hakuna produit iliyopatikana", removeTitle:"⚠ Ondoa (zimeisha)", kNone:"Haijaainishwa", kFood:"Chakula", kCos:"Vipodozi", kOther:"Nyingine", toRemove:"Ondoa", kindOf:"Aina :", fBoxes:"Idadi ya boîtes (au cartons) ulizonunua",
 fPieces:"Idadi ya pièces kwenye boîte moja (andika 1 kama unanunua pièce moja moja)",
-fBoxPrice:"Bei ya kununua boîte moja nzima (FC)", fSell:"Bei ya kuuza pièce moja (FC)",
+fBoxPrice:"Bei ya kununua boîte moja nzima (FC)", fSell:"Bei ya kuuzisha pièce moja (FC)",
 fDate:"Date ya expiration (acha wazi kama produit haiishi)", addStock:"Ongeza kwenye stock",
-sumTxt:"{p} pièces zote · kununua : {c} pièce moja · faida : {m} kwa pièce ({r} % ya bei ya kuuza)",
-sumLoss:"⚠️ Unauza bei ndogo kuliko ya kununua.", confLoss:"Bei ya kuuza ni ndogo kuliko ya kununua. Kuongeza hata hivyo ?",
-search:"Tafuta produit", sellAt:"Bei ya kuuza : ", perPiece:"pièce moja", costPiece:"Kununua : ",
+sumTxt:"{p} pièces zote · kununua : {c} pièce moja · faida : {m} kwa pièce ({r} % ya bei ya kuuzisha)",
+sumLoss:"⚠️ Unauzisha bei ndogo kuliko ya kununua.", confLoss:"Bei ya kuuzisha ni ndogo kuliko ya kununua. Kuongeza hata hivyo ?",
+search:"Tafuta produit", sellAt:"Bei ya kuuzisha : ", perPiece:"pièce moja", costPiece:"Kununua : ",
 confDelLot:"Kufuta lot hii ya stock ?",
-sProd:"Produit iliyouzwa", sQty:"Idadi iliyouzwa (pièces)", sPrice:"Bei ya kuuza pièce moja (FC). Ibadilishe kwa remise.",
-sellBtn:"Uza", sTotal:"Jumla : ", todayTitle:"Ventes ya leo", cancelSale:"Ghairi",
+sProd:"Produit iliyouzishwa", sQty:"Idadi iliyouzishwa (pièces)", sPrice:"Bei ya kuuzisha pièce moja (FC). Ibadilishe kwa remise.",
+sellBtn:"Uzisha", sTotal:"Jumla : ", todayTitle:"Ventes ya leo", cancelSale:"Ghairi",
 confCancel:"Kughairi vente hii ? Stock inarudi.",
-noStock:"Stock haitoshi (produits zilizoisha hazinauzwa).", chooseP:"Chagua produit.", badQty:"Andika idadi na bei sahihi.",
-noSellable:"Hakuna produit ya kuuza. Ongeza stock kwanza.",
+noStock:"Stock haitoshi (produits zilizoisha hazinauzishwa).", chooseP:"Chagua produit.", badQty:"Andika idadi na bei sahihi.",
+noSellable:"Hakuna produit ya kuuzisha. Ongeza stock kwanza.",
 fClient:"Jina ya client", fAmount:"Kiasi anachodaiwa (FC)", addDebt:"Ongeza dette", debtTotal:"Za kupokea : ",
 dPaid:"Amelipa", confDelDebt:"Kufuta dette hii ?", needName:"Andika jina ya produit.", badNum:"Angalia ma nombre.",
 evo:"Maendeleo", eDay:"Siku", eWeek:"Semaines", eMonth:"Mois", eSales:"Ventes", eProfit:"Faida", eMargin:"Marge",
@@ -121,14 +121,14 @@ eTop:"Produits zinazoleta faida zaidi (siku 30)", eNone:"Hakuna ventes bado. Gra
 micName:"🎤 Sema jina", micPrice:"🎤 Sema bei jumla", micListen:"🎤 Nasikiliza…",
 micNone:"Mikrofoni haipatikani kwenye browser hii. Tumia sehemu zilizo hapa chini.",
 micDenied:"Ruhusu mikrofoni kwa Dukyo, kisha ujaribu tena.", micNoSpeech:"Sikusikia kitu. Jaribu tena.",
-micErr:"Mikrofoni imeshindwa ({e}). Jaribu tena.", micNet:"Hakuna internet : sauti inahitaji mtandao. Angalia muunganisho.", micNoMic:"Hakuna mikrofoni kwenye simu hii.", micLang:"Simu hii haielewi lugha hii ya sauti. Tumia sehemu zilizo hapa chini.", micBusy:"Mikrofoni inatumiwa na programu nyingine. Ifunge kisha ujaribu tena.", micHeard:"Nimeelewa : « {t} »",
+micErr:"Mikrofoni imeshindwa ({e}). Jaribu tena.", micNet:"Hakuna internet : sauti inahitaji mtandao. Angalia muunganisho.", micNoMic:"Hakuna mikrofoni kwenye simu hii.", micLang:"Simu hii haielewi lugha hii ya sauti. Tumia sehemu zilizo hapa chini.", micBusy:"Mikrofoni inatumiwa na programu nyingine. Ifunge kisha ujaribu tena.", micLetter:"Produits zinazoanza na « {t} ». Gusa sahihi kwenye orodha.", micNoLetter:"Hakuna produit inayoanza na « {t} ».", gBtn:"🎤 Jaza kwa kusema", gBtnDate:"🎤 Sema date", gListen:"🎤 Nasikiliza… (gusa kusimamisha)", gName:"Sema jina ya produit.", gBoxes:"Boîtes ngapi ?", gPieces:"Pièces ngapi kwa boîte moja ?", gBoxPrice:"Bei ya kununua boîte moja ?", gSell:"Bei ya kuuzisha pièce moja ?", gDate:"Date ya expiration ? (sema « pas de date » kama produit haiishi)", gOk:"Nimeelewa : {t}.", gBad:"Nimesikia « {t} ». Sijaelewa, sema tena.", gNothing:"Sikusikia kitu.", gStopped:"Nasimama. Jaza kwa mkono au gusa micro tena.", gDone:"Angalia sehemu kisha gusa « Ongeza kwenye stock ».", gNoDate:"Hakuna date ya expiration", micHeard:"Nimeelewa : « {t} »",
 micNameDigits:"Jina la produit haliwezi kuwa namba tu. Nimesikia : « {t} »",
 micNameLetters:"Jina liwe na herufi tu. Nimesikia : « {t} »",
-micPriceBad:"Sema bei kwa namba tu (mfano : 1500). Nimesikia : « {t} »",
-micNoProd:"Hakuna produit ya kuuza inayolingana na « {t} ».",
+micPriceBad:"Sema bei jumla kwa français, mfano : mille cinq cents. Nimesikia : « {t} »",
+micNoProd:"Hakuna produit ya kuuzisha inayolingana na « {t} ».",
 micMany:"Produits kadhaa zinalingana na « {t} ». Gusa sahihi kwenye orodha.",
 micPickFirst:"Bei imeandikwa : {p}. Sasa sema jina la produit (au uchague kwenye orodha).",
-micNoPrice:"Produit hii haina bei ya kuuza. Irekebishe kwenye Produits.",
+micNoPrice:"Produit hii haina bei ya kuuzisha. Irekebishe kwenye Produits.",
 micNotExact:"{p} ÷ {u} haitoi idadi kamili ya pièces. Sema tena bei jumla.",
 cfTitle:"Thibitisha vente", cfProd:"Produit", cfUnit:"Bei ya pièce moja", cfQty:"Idadi (jumla ÷ bei)", cfTotal:"Jumla", cfBtn:"✔ Thibitisha na uhifadhi"
 });
@@ -334,7 +334,7 @@ function resume() {
 }
 function vProd() {
   var dl = groups().map(function (g) { return '<option value="' + esc(g.name) + '">'; }).join("");
-  return "<h3>" + X("recTitle") + '</h3><p class="hint">' + X("recHelp") + "</p>" +
+  return "<h3>" + X("recTitle") + '</h3><p class="hint">' + X("recHelp") + "</p>" + voiceStockHtml() +
     '<label class="lb" for="sNom">' + X("fName") + '</label><input id="sNom" list="dlNom" autocomplete="off"><datalist id="dlNom">' + dl + "</datalist>" +
     '<label class="lb" for="sType">' + X("fKind") + '</label><select id="sType" class="champ">' + kindOpts("") + "</select>" +
     '<label class="lb" for="sBoites">' + X("fBoxes") + '</label><input id="sBoites" type="number" inputmode="numeric" value="1">' +
@@ -379,8 +379,9 @@ function vTotal() {
 function vOpts(ty, q) {
   ty = ty || ""; q = norm(q || "");
   var gs = groups().filter(function (x) {
-    return sellable(x) > 0 && (!ty || x.kind === ty) && (!q || norm(x.name).indexOf(q) >= 0);
+    return sellable(x) > 0 && (!ty || x.kind === ty) && (!q || (q.length === 1 ? norm(x.name).indexOf(q) === 0 : norm(x.name).indexOf(q) >= 0));
   });
+  if (q.length > 1) { gs.sort(function (a, b) { return (norm(a.name).indexOf(q) === 0 ? 0 : 1) - (norm(b.name).indexOf(q) === 0 ? 0 : 1); }); }
   if (!gs.length) { return '<option value="" disabled>' + X("noMatch") + "</option>"; }
   return gs.map(function (x, i) { return '<option value="' + esc(x.key) + '"' + (i === 0 ? " selected" : "") + ">" + esc(x.name) + " (" + sellable(x) + ")</option>"; }).join("");
 }
@@ -491,7 +492,7 @@ function listen(kind) {
   if (REC) { try { REC.stop(); } catch (e0) { REC = null; } return; }
   var act = kind === "name" ? "micName" : "micPrice", btn = document.querySelector('[data-s="' + act + '"]');
   var r = new SR(), got = false, heardAudio = false;
-  REC = r; r.lang = L === "sw" ? "sw-KE" : "fr-FR"; r.interimResults = false; r.continuous = false; r.maxAlternatives = 3;
+  REC = r; r.lang = "fr-FR"; r.interimResults = false; r.continuous = false; r.maxAlternatives = 5;
   function reset() { REC = null; if (btn && btn.isConnected) { btn.textContent = X(act); btn.classList.remove("on"); } }
   r.onresult = function (ev) {
     got = true;
@@ -540,34 +541,125 @@ function pickProduct(x) {
   $x("vProd").value = x.key; $x("vPrix").value = x.price; vTotal();
   voiceKey = x.key;
 }
-function voiceName(alts) {
-  var c = null, first = null, i;
-  for (i = 0; i < alts.length; i++) {
-    var ck = checkName(alts[i]);
-    if (!first) { first = ck; }
-    if (ck.ok) { c = ck; break; }
+/* Distance entre deux textes (nombre de lettres à changer) : tolère les petites erreurs de reconnaissance. */
+function lev(a, b) {
+  var m = a.length, n = b.length, i, j, prev = [], cur;
+  for (j = 0; j <= n; j++) { prev[j] = j; }
+  for (i = 1; i <= m; i++) {
+    cur = [i];
+    for (j = 1; j <= n; j++) { cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1)); }
+    prev = cur;
   }
-  if (!c) { return voiceSay(X(first.err, { t: first.txt })); }
-  var k = norm(c.txt), gs = groups().filter(function (x) { return sellable(x) > 0; });
+  return prev[n];
+}
+function matchName(txt, gs) {
+  var k = norm(txt);
   var exact = gs.filter(function (x) { return norm(x.name) === k; });
   var part = gs.filter(function (x) { return norm(x.name).indexOf(k) >= 0; });
   var cont = gs.filter(function (x) { return norm(x.name) && k.indexOf(norm(x.name)) >= 0; });
   var one = exact.length === 1 ? exact[0] : part.length === 1 ? part[0] : (!part.length && cont.length === 1) ? cont[0] : null;
+  return { one: one, part: part, cont: cont };
+}
+/* Produit le plus proche (à 1-2 lettres près) parmi toutes les phrases entendues. null si doute. */
+function fuzzyName(cands, gs) {
+  var best = null, bestD = 99, tie = false;
+  cands.forEach(function (c) {
+    var k = norm(c.txt);
+    gs.forEach(function (g) {
+      var nm = norm(g.name), d = lev(k, nm), lim = Math.max(1, Math.floor(nm.length * 0.3));
+      if (d > lim) { return; }
+      if (d < bestD) { best = g; bestD = d; tie = false; }
+      else if (d === bestD && best && best.key !== g.key) { tie = true; }
+    });
+  });
+  return tie ? null : best;
+}
+/* Une seule lettre dite (« bé », « cé », « B »…) : on affiche les produits qui commencent par cette lettre. */
+var LETTERS = { a: "a", ah: "a", b: "b", be: "b", bee: "b", bi: "b", c: "c", ce: "c", se: "c", d: "d", de: "d", e: "e", eu: "e", euh: "e", f: "f", ef: "f", effe: "f",
+  g: "g", ge: "g", je: "g", h: "h", ache: "h", hache: "h", i: "i", j: "j", ji: "j", gi: "j", k: "k", ka: "k", l: "l", el: "l", elle: "l", m: "m", em: "m", emme: "m",
+  n: "n", en: "n", enne: "n", o: "o", oh: "o", p: "p", pe: "p", q: "q", ku: "q", cu: "q", r: "r", er: "r", erre: "r", s: "s", es: "s", esse: "s",
+  t: "t", te: "t", u: "u", v: "v", ve: "v", w: "w", "double ve": "w", "double v": "w", x: "x", ix: "x", y: "y", "i grec": "y", z: "z", zed: "z", zede: "z" };
+function spokenLetter(txts) {
+  for (var i = 0; i < txts.length; i++) {
+    var t = norm(txts[i]).replace(/[^a-z ]/g, " ").replace(/\b(la lettre|lettre|commence par|qui commence par|avec|par)\b/g, " ").replace(/\s+/g, " ").trim();
+    if (LETTERS.hasOwnProperty(t)) { return LETTERS[t]; }
+  }
+  return null;
+}
+function voiceLetter(l, gs) {
+  var list = gs.filter(function (x) { return norm(x.name).indexOf(l) === 0; });
+  if (!list.length) { return voiceSay(X("micNoLetter", { t: l.toUpperCase() })); }
+  $x("vType").value = ""; $x("vRech").value = l; vFill();
+  if (list.length === 1) {
+    pickProduct(list[0]);
+    voiceSay(X("micHeard", { t: list[0].name }));
+    if (voiceTotal != null) { openConfirm(); }
+  } else {
+    $x("vProd").selectedIndex = -1; $x("vPrix").value = ""; vTotal(); voiceKey = null;
+    voiceSay(X("micLetter", { t: l.toUpperCase() }));
+  }
+}
+function voiceName(alts) {
+  var cands = [], first = null, i;
+  for (i = 0; i < alts.length; i++) {
+    var ck = checkName(alts[i]);
+    if (!first) { first = ck; }
+    if (ck.ok) { cands.push(ck); }
+  }
+  if (!cands.length) { return voiceSay(X(first.err, { t: first.txt })); }
+  var c = cands[0], gs = groups().filter(function (x) { return sellable(x) > 0; });
+  var lt = spokenLetter(cands.map(function (z) { return z.txt; }));
+  if (lt && !cands.some(function (z) { return gs.some(function (x) { return norm(x.name) === norm(z.txt); }); })) { return voiceLetter(lt, gs); }
+  var one = null, many = null;
+  for (i = 0; i < cands.length && !one; i++) {
+    var m = matchName(cands[i].txt, gs);
+    if (m.one) { one = m.one; }
+    else if (!many && (m.part.length || m.cont.length)) { many = { c: cands[i], m: m }; }
+  }
+  if (!one && !many) { one = fuzzyName(cands, gs); }
   if (one) {
     pickProduct(one);
     voiceSay(X("micHeard", { t: one.name }));
     if (voiceTotal != null) { openConfirm(); }
-  } else if (part.length || cont.length) {
-    $x("vType").value = ""; $x("vRech").value = part.length ? c.txt : ""; vFill();
+  } else if (many) {
+    $x("vType").value = ""; $x("vRech").value = many.m.part.length ? many.c.txt : ""; vFill();
     $x("vProd").selectedIndex = -1; $x("vPrix").value = ""; vTotal(); voiceKey = null;
-    voiceSay(X("micMany", { t: c.txt }));
+    voiceSay(X("micMany", { t: many.c.txt }));
   } else {
     voiceSay(X("micNoProd", { t: c.txt }));
   }
 }
+
+/* Prix dit en français : « 1500 », « 1 500 », « 1500 francs », « mille cinq cents », « deux mille 500 »… */
+var NUMW = { zero: 0, un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9, dix: 10, onze: 11, douze: 12, treize: 13, quatorze: 14, quinze: 15, seize: 16, trente: 30, quarante: 40, cinquante: 50, soixante: 60 };
+function wordsToNumber(t) {
+  var toks = t.replace(/-/g, " ").split(" ").filter(function (x) { return x && x !== "et"; });
+  if (!toks.length) { return null; }
+  var total = 0, grp = 0, last = "", i, w;
+  for (i = 0; i < toks.length; i++) {
+    w = toks[i];
+    if (/^\d+$/.test(w)) { grp += Number(w); }
+    else if (w === "vingt" || w === "vingts") { grp = last === "quatre" ? grp - 4 + 80 : grp + 20; }
+    else if (w === "cent" || w === "cents") { grp = (grp || 1) * 100; }
+    else if (w === "mille") { total += (grp || 1) * 1000; grp = 0; }
+    else if (w === "million" || w === "millions") { total += (grp || 1) * 1000000; grp = 0; }
+    else if (NUMW.hasOwnProperty(w)) { grp += NUMW[w]; }
+    else { return null; }
+    last = w;
+  }
+  total += grp;
+  return total > 0 ? total : null;
+}
+function parseSpokenPrice(s) {
+  var t = norm(s).replace(/francs? congolais|francs?|\bfc\b|\bcdf\b/g, " ").replace(/\s+/g, " ").trim();
+  var m = t.match(/^(\d+) cents?$/);
+  if (m && Number(m[1]) > 0) { return Number(m[1]) * 100; }
+  var n = parsePrice(t);
+  return n !== null ? n : wordsToNumber(t);
+}
 function voicePrice(alts) {
   var n = null, i;
-  for (i = 0; i < alts.length && n === null; i++) { n = parsePrice(alts[i]); }
+  for (i = 0; i < alts.length && n === null; i++) { n = parseSpokenPrice(alts[i]); }
   if (n === null) { return voiceSay(X("micPriceBad", { t: alts[0] || "" })); }
   voiceTotal = n;
   openConfirm();
@@ -605,6 +697,161 @@ function showConfirm(g, q, total) {
     $x("vQte").value = q; $x("vPrix").value = g.price;
     await sell();
   };
+}
+
+/* ---------- Ajout de stock à la voix ---------- */
+var GREC = null, gIdx = -1, gTry = 0, gOnly = false;
+var GSTEPS = [
+  { id: "sNom", q: "gName", kind: "name" }, { id: "sBoites", q: "gBoxes", kind: "int" }, { id: "sPieces", q: "gPieces", kind: "int" },
+  { id: "sPrixBoite", q: "gBoxPrice", kind: "price" }, { id: "sPrixVente", q: "gSell", kind: "price" }, { id: "sDate", q: "gDate", kind: "date" }
+];
+var MONTHS = ["janvier", "fevrier", "mars", "avril", "mai", "juin", "juillet", "aout", "septembre", "octobre", "novembre", "decembre"];
+function pad2(n) { return ("0" + n).slice(-2); }
+function isoDate(y, m, d) {
+  if (y < 100) { y += 2000; }
+  var dt = new Date(y, m - 1, d);
+  if (!(m >= 1 && m <= 12) || dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) { return null; }
+  return y + "-" + pad2(m) + "-" + pad2(d);
+}
+function lastDayIso(y, m) { if (y < 100) { y += 2000; } return isoDate(y, m, new Date(y, m, 0).getDate()); }
+function numOf(t) { t = String(t || "").trim(); return /^\d+$/.test(t) ? Number(t) : (t ? wordsToNumber(t) : null); }
+/* Date dite : « 15 mars 2027 », « 15/03/2027 », « quinze mars deux mille vingt-sept », « mars 2027 » (= fin du mois). */
+function parseSpokenDate(s) {
+  var t = norm(s).replace(/\b1er\b|\bpremier\b/g, "1").replace(/\b(le|du|au|de|en)\b/g, " ").replace(/[.,]/g, " ").replace(/\s+/g, " ").trim();
+  var m = t.match(/^(\d{1,2}) ?[\/\- ] ?(\d{1,2}) ?[\/\- ] ?(\d{4}|\d{2})$/);
+  if (m) { return isoDate(Number(m[3]), Number(m[2]), Number(m[1])); }
+  m = t.match(/^(\d{1,2}) ?[\/\- ] ?(\d{4})$/);
+  if (m) { return lastDayIso(Number(m[2]), Number(m[1])); }
+  m = t.match(new RegExp("\\b(" + MONTHS.join("|") + ")\\b"));
+  if (!m) { return null; }
+  var mo = MONTHS.indexOf(m[1]) + 1, at = t.indexOf(m[1]);
+  var day = numOf(t.slice(0, at)), yr = numOf(t.slice(at + m[1].length));
+  if (t.slice(0, at).trim() && day === null) { return null; }
+  if (t.slice(at + m[1].length).trim() && yr === null) { return null; }
+  if (yr !== null) { return day === null ? lastDayIso(yr, mo) : isoDate(yr, mo, day); }
+  if (day === null) { return null; }
+  var now = new Date(), y = now.getFullYear(), iso = isoDate(y, mo, day);
+  if (iso && new Date(iso) < new Date(now.getFullYear(), now.getMonth(), now.getDate())) { iso = isoDate(y + 1, mo, day); }
+  return iso;
+}
+function spokenInt(s) {
+  var t = norm(s).replace(/\b(boites?|pieces?|cartons?|paquets?|unites?|fois|de|par)\b/g, " ").replace(/\s+/g, " ").trim();
+  var n = parsePrice(t);
+  return n !== null ? n : wordsToNumber(t);
+}
+function gNameFix(t) {
+  var k = norm(t), g = groups().filter(function (x) { return norm(x.name) === k; })[0];
+  return g ? g.name : t.charAt(0).toUpperCase() + t.slice(1);
+}
+function voiceStockHtml() {
+  if (!SR) { return ""; }
+  return '<div class="vrow"><button class="main" type="button" data-s="micStock">' + X("gBtn") + "</button>" +
+    '<button class="main" type="button" data-s="micDate">' + X("gBtnDate") + "</button></div>" +
+    '<p class="hint" id="sVoiceMsg"></p>';
+}
+function gSay(t) { var b = $x("sVoiceMsg"); if (b) { b.textContent = t; } }
+function gReset() {
+  GREC = null; gIdx = -1; gTry = 0;
+  var b1 = document.querySelector('[data-s="micStock"]'), b2 = document.querySelector('[data-s="micDate"]');
+  if (b1) { b1.textContent = X("gBtn"); b1.classList.remove("on"); }
+  if (b2) { b2.textContent = X("gBtnDate"); b2.classList.remove("on"); }
+}
+function gStop() { var r = GREC; gReset(); gSay(""); if (r) { try { r.abort(); } catch (e0) {} } }
+function gErrText(er) {
+  return er === "not-allowed" || er === "service-not-allowed" ? X("micDenied") : er === "network" ? X("micNet") :
+    er === "audio-capture" ? X("micNoMic") : er === "busy" ? X("micBusy") : er === "language-not-supported" ? X("micLang") : X("micErr", { e: er });
+}
+/* Une écoute : rappelle cb(erreur, phrases). Toujours en français (les noms de produits sont en français, même en swahili). */
+function hearOnce(cb) {
+  var r = new SR(), done = false, heardAudio = false;
+  function fin(err, alts) { if (done) { return; } done = true; cb(err, alts); }
+  r.lang = "fr-FR"; r.interimResults = false; r.continuous = false; r.maxAlternatives = 5;
+  r.onaudiostart = function () { heardAudio = true; };
+  r.onresult = function (ev) {
+    var alts = [];
+    for (var i = 0; i < ev.results[0].length; i++) { alts.push(ev.results[0][i].transcript); }
+    fin(null, alts);
+  };
+  r.onerror = function (ev) { fin(ev.error === "audio-capture" && heardAudio ? "busy" : ev.error); };
+  r.onend = function () { fin("no-speech"); };
+  try { r.start(); } catch (e1) { fin(String(e1.name || e1)); }
+  return r;
+}
+function guided(from, only) {
+  if (!SR) { return; }
+  if (GREC || gIdx >= 0) { return gStop(); }
+  if (REC) { try { REC.abort(); } catch (e0) {} REC = null; }
+  gOnly = !!only; gIdx = from; gTry = 0;
+  var md = navigator.mediaDevices;
+  if (md && md.getUserMedia) {
+    md.getUserMedia({ audio: true }).then(function (st) {
+      st.getTracks().forEach(function (t) { t.stop(); });
+      gAsk("");
+    }).catch(function (err) {
+      var n = err && err.name;
+      gReset();
+      gSay(n === "NotFoundError" || n === "OverconstrainedError" ? X("micNoMic") : n === "NotReadableError" ? X("micBusy") : X("micDenied"));
+    });
+  } else { gAsk(""); }
+}
+function gAsk(pre) {
+  if (gIdx < 0) { return; }
+  var st = GSTEPS[gIdx];
+  if (!st) { return gFinish(); }
+  if (!$x(st.id)) { return gReset(); }
+  var btn = document.querySelector('[data-s="' + (gOnly ? "micDate" : "micStock") + '"]');
+  if (btn) { btn.textContent = X("gListen"); btn.classList.add("on"); }
+  gSay((pre ? pre + " " : "") + X(st.q));
+  GREC = hearOnce(function (err, alts) { GREC = null; gGot(st, err, alts); });
+}
+function gRetry(pre) {
+  gTry++;
+  if (gTry >= 3) { gReset(); return gSay(pre + " " + X("gStopped")); }
+  setTimeout(function () { gAsk(pre); }, 300);
+}
+function gParse(st, alts) {
+  var i, n, d, ck;
+  for (i = 0; i < alts.length; i++) {
+    if (st.kind === "name") {
+      ck = checkName(alts[i]);
+      if (ck.ok) { n = gNameFix(ck.txt); return { val: n, shown: n }; }
+    } else if (st.kind === "int") {
+      n = spokenInt(alts[i]);
+      if (n !== null) { return { val: String(n), shown: String(n) }; }
+    } else if (st.kind === "price") {
+      n = parseSpokenPrice(alts[i]);
+      if (n !== null) { return { val: String(n), shown: money(n) }; }
+    } else {
+      if (/\b(pas|non|aucun|aucune|rien|passer|sans|hakuna|hapana|neant)\b/.test(norm(alts[i]))) { return { val: "", shown: X("gNoDate") }; }
+      d = parseSpokenDate(alts[i]);
+      if (d) { return { val: d, shown: fmt(d) }; }
+    }
+  }
+  return null;
+}
+function gGot(st, err, alts) {
+  if (gIdx < 0) { return; }
+  if (err) {
+    if (err === "aborted") { return; }
+    if (err !== "no-speech") { gReset(); return gSay(gErrText(err)); }
+    return gRetry(X("gNothing"));
+  }
+  var v = gParse(st, alts), el = $x(st.id);
+  if (!el) { return gReset(); }
+  if (v === null) { return gRetry(X("gBad", { t: alts[0] || "" })); }
+  el.value = v.val;
+  el.dispatchEvent(new Event("input", { bubbles: true }));
+  el.dispatchEvent(new Event("change", { bubbles: true }));
+  gSay(X("gOk", { t: v.shown }));
+  gTry = 0;
+  if (gOnly) { return gReset(); }
+  gIdx++;
+  setTimeout(function () { gAsk(X("gOk", { t: v.shown })); }, 700);
+}
+function gFinish() {
+  gReset();
+  if ($x("sResume")) { resume(); }
+  gSay(X("gDone"));
 }
 
 /* ---------- Dettes ---------- */
@@ -825,6 +1072,8 @@ document.addEventListener("click", async function (e) {
   else if (a === "sell") { await sell(); }
   else if (a === "micName") { listen("name"); }
   else if (a === "micPrice") { listen("price"); }
+  else if (a === "micStock") { guided(0, false); }
+  else if (a === "micDate") { guided(5, true); }
   else if (a === "cancel") { await cancelSale(id); }
   else if (a === "adddebt") {
     var c = $x("kNom").value.trim(), m = parseFloat($x("kMont").value);
