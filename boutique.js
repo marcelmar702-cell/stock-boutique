@@ -76,7 +76,7 @@ eTop:"Produits qui rapportent le plus (30 jours)", eNone:"Pas encore de ventes. 
 micName:"🎤 Dire le nom", micPrice:"🎤 Dire le prix total", micListen:"🎤 J’écoute…",
 micNone:"Le micro n’est pas disponible sur ce navigateur. Utilise les champs ci-dessous.",
 micDenied:"Autorise le micro pour Dukyo, puis réessaie.", micNoSpeech:"Je n’ai rien entendu. Réessaie.",
-micErr:"Le micro a échoué ({e}). Réessaie.", micHeard:"Compris : « {t} »",
+micErr:"Le micro a échoué ({e}). Réessaie.", micNet:"Pas d’internet : la reconnaissance vocale en a besoin. Vérifie ta connexion.", micNoMic:"Aucun micro détecté sur ce téléphone.", micLang:"Ce téléphone ne comprend pas cette langue vocale. Utilise les champs ci-dessous.", micBusy:"Le micro est déjà utilisé par une autre application. Ferme-la puis réessaie.", micHeard:"Compris : « {t} »",
 micNameDigits:"Le nom du produit ne peut pas être fait seulement de chiffres. J’ai entendu : « {t} »",
 micNameLetters:"Le nom doit contenir seulement des lettres. J’ai entendu : « {t} »",
 micPriceBad:"Dis le prix avec des chiffres seulement (exemple : 1500). J’ai entendu : « {t} »",
@@ -121,7 +121,7 @@ eTop:"Produits zinazoleta faida zaidi (siku 30)", eNone:"Hakuna ventes bado. Gra
 micName:"🎤 Sema jina", micPrice:"🎤 Sema bei jumla", micListen:"🎤 Nasikiliza…",
 micNone:"Mikrofoni haipatikani kwenye browser hii. Tumia sehemu zilizo hapa chini.",
 micDenied:"Ruhusu mikrofoni kwa Dukyo, kisha ujaribu tena.", micNoSpeech:"Sikusikia kitu. Jaribu tena.",
-micErr:"Mikrofoni imeshindwa ({e}). Jaribu tena.", micHeard:"Nimeelewa : « {t} »",
+micErr:"Mikrofoni imeshindwa ({e}). Jaribu tena.", micNet:"Hakuna internet : sauti inahitaji mtandao. Angalia muunganisho.", micNoMic:"Hakuna mikrofoni kwenye simu hii.", micLang:"Simu hii haielewi lugha hii ya sauti. Tumia sehemu zilizo hapa chini.", micBusy:"Mikrofoni inatumiwa na programu nyingine. Ifunge kisha ujaribu tena.", micHeard:"Nimeelewa : « {t} »",
 micNameDigits:"Jina la produit haliwezi kuwa namba tu. Nimesikia : « {t} »",
 micNameLetters:"Jina liwe na herufi tu. Nimesikia : « {t} »",
 micPriceBad:"Sema bei kwa namba tu (mfano : 1500). Nimesikia : « {t} »",
@@ -490,26 +490,49 @@ function listen(kind) {
   if (!SR) { return; }
   if (REC) { try { REC.stop(); } catch (e0) { REC = null; } return; }
   var act = kind === "name" ? "micName" : "micPrice", btn = document.querySelector('[data-s="' + act + '"]');
-  var r = new SR(), got = false;
+  var r = new SR(), got = false, heardAudio = false;
   REC = r; r.lang = L === "sw" ? "sw-KE" : "fr-FR"; r.interimResults = false; r.continuous = false; r.maxAlternatives = 3;
-  if (btn) { btn.textContent = X("micListen"); btn.classList.add("on"); }
+  function reset() { REC = null; if (btn && btn.isConnected) { btn.textContent = X(act); btn.classList.remove("on"); } }
   r.onresult = function (ev) {
     got = true;
     var alts = [];
     for (var i = 0; i < ev.results[0].length; i++) { alts.push(ev.results[0][i].transcript); }
     if (kind === "name") { voiceName(alts); } else { voicePrice(alts); }
   };
+  r.onaudiostart = function () { heardAudio = true; };
   r.onerror = function (ev) {
     got = true;
-    if (ev.error === "aborted") { return; }
-    voiceSay(ev.error === "not-allowed" || ev.error === "service-not-allowed" ? X("micDenied") : ev.error === "no-speech" ? X("micNoSpeech") : X("micErr", { e: ev.error }));
+    var er = ev.error;
+    if (er === "aborted") { return; }
+    voiceSay(
+      er === "not-allowed" || er === "service-not-allowed" ? X("micDenied") :
+      er === "no-speech" ? X("micNoSpeech") :
+      er === "network" ? X("micNet") :
+      er === "audio-capture" ? X(heardAudio ? "micBusy" : "micNoMic") :
+      er === "language-not-supported" ? X("micLang") :
+      X("micErr", { e: er }));
   };
   r.onend = function () {
-    REC = null;
-    if (btn && btn.isConnected) { btn.textContent = X(act); btn.classList.remove("on"); }
+    reset();
     if (!got) { voiceSay(X("micNoSpeech")); }
   };
-  try { r.start(); } catch (e1) { REC = null; voiceSay(X("micErr", { e: String(e1.name || e1) })); if (btn) { btn.textContent = X(act); btn.classList.remove("on"); } }
+  function go() {
+    if (btn) { btn.textContent = X("micListen"); btn.classList.add("on"); }
+    try { r.start(); } catch (e1) { reset(); voiceSay(X("micErr", { e: String(e1.name || e1) })); }
+  }
+  /* Demande d’abord l’accès au micro (certains téléphones / applications installées ne l’ouvrent pas sinon),
+     puis libère le micro tout de suite pour que la reconnaissance vocale puisse l’utiliser. */
+  var md = navigator.mediaDevices;
+  if (md && md.getUserMedia) {
+    md.getUserMedia({ audio: true }).then(function (st) {
+      st.getTracks().forEach(function (t) { t.stop(); });
+      go();
+    }).catch(function (err) {
+      reset();
+      var n = err && err.name;
+      voiceSay(n === "NotFoundError" || n === "OverconstrainedError" ? X("micNoMic") : n === "NotReadableError" ? X("micBusy") : X("micDenied"));
+    });
+  } else { go(); }
 }
 
 function pickProduct(x) {
