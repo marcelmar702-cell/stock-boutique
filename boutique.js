@@ -32,7 +32,13 @@ st.textContent = [
 ".leg{display:flex;gap:14px;font-size:12px;color:var(--muted);margin:6px 0}",
 ".leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:middle}",
 ".evsvg{width:100%;height:auto;display:block}",
-".evrow{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--border);font-size:14px}"
+".evrow{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--border);font-size:14px}",
+".vrow{display:flex;gap:8px;margin-top:12px}",
+".vrow button{flex:1;margin-top:0}",
+".vrow button.on{filter:brightness(.7)}",
+".vmodal{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:16px}",
+".vbox{width:100%;max-width:380px;background:var(--card,var(--field));border:1px solid var(--border);border-radius:18px;padding:18px}",
+".vbox h3{margin:0 0 8px}"
 ].join("\n");
 document.head.appendChild(st);
 
@@ -66,7 +72,20 @@ fClient:"Nom du client", fAmount:"Montant dû (FC)", addDebt:"Ajouter la dette",
 dPaid:"Payé", confDelDebt:"Supprimer cette dette ?", needName:"Écris le nom du produit.", badNum:"Vérifie les nombres.",
 evo:"Évolution", eDay:"Jours", eWeek:"Semaines", eMonth:"Mois", eSales:"Ventes", eProfit:"Bénéfice", eMargin:"Marge",
 eNowDay:"Aujourd’hui", eNowWeek:"Cette semaine", eNowMonth:"Ce mois-ci", eVs:"Comparé à la période d’avant",
-eTop:"Produits qui rapportent le plus (30 jours)", eNone:"Pas encore de ventes. Le graphique apparaît après ta première vente.", eList:"Détail"
+eTop:"Produits qui rapportent le plus (30 jours)", eNone:"Pas encore de ventes. Le graphique apparaît après ta première vente.", eList:"Détail",
+micName:"🎤 Dire le nom", micPrice:"🎤 Dire le prix total", micListen:"🎤 J’écoute…",
+micNone:"Le micro n’est pas disponible sur ce navigateur. Utilise les champs ci-dessous.",
+micDenied:"Autorise le micro pour Dukyo, puis réessaie.", micNoSpeech:"Je n’ai rien entendu. Réessaie.",
+micErr:"Le micro a échoué ({e}). Réessaie.", micHeard:"Compris : « {t} »",
+micNameDigits:"Le nom du produit ne peut pas être fait seulement de chiffres. J’ai entendu : « {t} »",
+micNameLetters:"Le nom doit contenir seulement des lettres. J’ai entendu : « {t} »",
+micPriceBad:"Dis le prix avec des chiffres seulement (exemple : 1500). J’ai entendu : « {t} »",
+micNoProd:"Aucun produit à vendre ne correspond à « {t} ».",
+micMany:"Plusieurs produits correspondent à « {t} ». Touche le bon dans la liste.",
+micPickFirst:"Prix noté : {p}. Dis maintenant le nom du produit (ou touche-le dans la liste).",
+micNoPrice:"Ce produit n’a pas de prix de vente. Corrige-le dans Produits.",
+micNotExact:"{p} ÷ {u} ne donne pas un nombre entier de pièces. Dis à nouveau le prix total.",
+cfTitle:"Confirmer la vente", cfProd:"Produit", cfUnit:"Prix d’une pièce", cfQty:"Quantité (total ÷ prix)", cfTotal:"Total", cfBtn:"✔ Confirmer et enregistrer"
 });
 Object.assign(T.sw, {
 bHome:"Accueil", bProd:"Produits", bVen:"Ventes", bDet:"Dettes", bStat:"Stats",
@@ -98,7 +117,20 @@ fClient:"Jina ya client", fAmount:"Kiasi anachodaiwa (FC)", addDebt:"Ongeza dett
 dPaid:"Amelipa", confDelDebt:"Kufuta dette hii ?", needName:"Andika jina ya produit.", badNum:"Angalia ma nombre.",
 evo:"Maendeleo", eDay:"Siku", eWeek:"Semaines", eMonth:"Mois", eSales:"Ventes", eProfit:"Faida", eMargin:"Marge",
 eNowDay:"Leo", eNowWeek:"Semaine hii", eNowMonth:"Mois huu", eVs:"Ukilinganisha na période ya kabla",
-eTop:"Produits zinazoleta faida zaidi (siku 30)", eNone:"Hakuna ventes bado. Graphique inaonekana baada ya vente ya kwanza.", eList:"Maelezo"
+eTop:"Produits zinazoleta faida zaidi (siku 30)", eNone:"Hakuna ventes bado. Graphique inaonekana baada ya vente ya kwanza.", eList:"Maelezo",
+micName:"🎤 Sema jina", micPrice:"🎤 Sema bei jumla", micListen:"🎤 Nasikiliza…",
+micNone:"Mikrofoni haipatikani kwenye browser hii. Tumia sehemu zilizo hapa chini.",
+micDenied:"Ruhusu mikrofoni kwa Dukyo, kisha ujaribu tena.", micNoSpeech:"Sikusikia kitu. Jaribu tena.",
+micErr:"Mikrofoni imeshindwa ({e}). Jaribu tena.", micHeard:"Nimeelewa : « {t} »",
+micNameDigits:"Jina la produit haliwezi kuwa namba tu. Nimesikia : « {t} »",
+micNameLetters:"Jina liwe na herufi tu. Nimesikia : « {t} »",
+micPriceBad:"Sema bei kwa namba tu (mfano : 1500). Nimesikia : « {t} »",
+micNoProd:"Hakuna produit ya kuuza inayolingana na « {t} ».",
+micMany:"Produits kadhaa zinalingana na « {t} ». Gusa sahihi kwenye orodha.",
+micPickFirst:"Bei imeandikwa : {p}. Sasa sema jina la produit (au uchague kwenye orodha).",
+micNoPrice:"Produit hii haina bei ya kuuza. Irekebishe kwenye Produits.",
+micNotExact:"{p} ÷ {u} haitoi idadi kamili ya pièces. Sema tena bei jumla.",
+cfTitle:"Thibitisha vente", cfProd:"Produit", cfUnit:"Bei ya pièce moja", cfQty:"Idadi (jumla ÷ bei)", cfTotal:"Jumla", cfBtn:"✔ Thibitisha na uhifadhi"
 });
 
 function X(k, v) {
@@ -370,6 +402,7 @@ function expiredHtml() {
 function vVen() {
   var gs = groups().filter(function (x) { return sellable(x) > 0; });
   var tot = 0, gain = 0, rows = "";
+  voiceTotal = null; voiceKey = null;
   SL.forEach(function (s) {
     tot += Number(s.amount); gain += Number(s.amount) - Number(s.cost || 0);
     rows += '<div class="ligne"><span>' + esc(s.product_name) + " × " + (s.qty || 1) + " : " + money(s.amount) + "</span>" +
@@ -378,7 +411,7 @@ function vVen() {
   var h = "<h3>" + X("bVen") + "</h3>";
   if (!gs.length) { h += '<p class="hint">' + X("noSellable") + "</p>"; }
   else {
-    h += expiredHtml() +
+    h += expiredHtml() + voiceHtml() +
       '<label class="lb" for="vType">' + X("fKind") + '</label><select id="vType" class="champ"><option value="">' + X("kAll") + "</option>" +
       kindOpts("").replace('<option value="">' + X("kNone") + "</option>", "") + "</select>" +
       '<label class="lb" for="vRech">' + X("sProd") + '</label><input id="vRech" placeholder="' + esc(X("vSearch")) + '" autocomplete="off">' +
@@ -420,6 +453,135 @@ async function cancelSale(id) {
   var d = await db.from("sales").delete().eq("id", id);
   if (d.error) { return msg(d.error.message); }
   await reload();
+}
+
+/* ---------- Vente vocale ---------- */
+var SR = window.SpeechRecognition || window.webkitSpeechRecognition, REC = null, voiceTotal = null, voiceKey = null;
+
+/* Nom : refuse seulement un nom fait uniquement de chiffres. « Coca 33 » ou « 10% » passent. */
+function checkName(s) {
+  var t = String(s).replace(/[.,;:!?¿¡]+$/, "").trim();
+  if (!t || /^[\d\s.,]+$/.test(t)) { return { ok: false, txt: t, err: "micNameDigits" }; }
+  return { ok: true, txt: t };
+}
+/* Prix : chiffres seulement (espaces et séparateurs de milliers 1.500 / 1,500 tolérés). null si refusé. */
+function parsePrice(s) {
+  var t = String(s).replace(/[\s\u00a0\u202f]/g, "");
+  if (/^\d{1,3}([.,]\d{3})+$/.test(t)) { t = t.replace(/[.,]/g, ""); }
+  if (!/^\d+$/.test(t)) { return null; }
+  var n = Number(t);
+  return n > 0 ? n : null;
+}
+/* Quantité = total ÷ prix d’une pièce. null si pas un entier ≥ 1. */
+function qtyFromTotal(total, unit) {
+  if (!(unit > 0) || !(total > 0)) { return null; }
+  var q = total / unit;
+  return (Math.abs(q - Math.round(q)) > 1e-6 || Math.round(q) < 1) ? null : Math.round(q);
+}
+function voiceHtml() {
+  if (!SR) { return '<p class="hint">' + X("micNone") + "</p>"; }
+  return '<div class="vrow"><button class="main" type="button" data-s="micName">' + X("micName") + "</button>" +
+    '<button class="main" type="button" data-s="micPrice">' + X("micPrice") + "</button></div>" +
+    '<p class="hint" id="vVoiceMsg"></p>';
+}
+function voiceSay(t) { var b = $x("vVoiceMsg"); if (b) { b.textContent = t; } }
+
+function listen(kind) {
+  if (!SR) { return; }
+  if (REC) { try { REC.stop(); } catch (e0) { REC = null; } return; }
+  var act = kind === "name" ? "micName" : "micPrice", btn = document.querySelector('[data-s="' + act + '"]');
+  var r = new SR(), got = false;
+  REC = r; r.lang = L === "sw" ? "sw-KE" : "fr-FR"; r.interimResults = false; r.continuous = false; r.maxAlternatives = 3;
+  if (btn) { btn.textContent = X("micListen"); btn.classList.add("on"); }
+  r.onresult = function (ev) {
+    got = true;
+    var alts = [];
+    for (var i = 0; i < ev.results[0].length; i++) { alts.push(ev.results[0][i].transcript); }
+    if (kind === "name") { voiceName(alts); } else { voicePrice(alts); }
+  };
+  r.onerror = function (ev) {
+    got = true;
+    if (ev.error === "aborted") { return; }
+    voiceSay(ev.error === "not-allowed" || ev.error === "service-not-allowed" ? X("micDenied") : ev.error === "no-speech" ? X("micNoSpeech") : X("micErr", { e: ev.error }));
+  };
+  r.onend = function () {
+    REC = null;
+    if (btn && btn.isConnected) { btn.textContent = X(act); btn.classList.remove("on"); }
+    if (!got) { voiceSay(X("micNoSpeech")); }
+  };
+  try { r.start(); } catch (e1) { REC = null; voiceSay(X("micErr", { e: String(e1.name || e1) })); if (btn) { btn.textContent = X(act); btn.classList.remove("on"); } }
+}
+
+function pickProduct(x) {
+  $x("vType").value = ""; $x("vRech").value = x.name; vFill();
+  $x("vProd").value = x.key; $x("vPrix").value = x.price; vTotal();
+  voiceKey = x.key;
+}
+function voiceName(alts) {
+  var c = null, first = null, i;
+  for (i = 0; i < alts.length; i++) {
+    var ck = checkName(alts[i]);
+    if (!first) { first = ck; }
+    if (ck.ok) { c = ck; break; }
+  }
+  if (!c) { return voiceSay(X(first.err, { t: first.txt })); }
+  var k = norm(c.txt), gs = groups().filter(function (x) { return sellable(x) > 0; });
+  var exact = gs.filter(function (x) { return norm(x.name) === k; });
+  var part = gs.filter(function (x) { return norm(x.name).indexOf(k) >= 0; });
+  var cont = gs.filter(function (x) { return norm(x.name) && k.indexOf(norm(x.name)) >= 0; });
+  var one = exact.length === 1 ? exact[0] : part.length === 1 ? part[0] : (!part.length && cont.length === 1) ? cont[0] : null;
+  if (one) {
+    pickProduct(one);
+    voiceSay(X("micHeard", { t: one.name }));
+    if (voiceTotal != null) { openConfirm(); }
+  } else if (part.length || cont.length) {
+    $x("vType").value = ""; $x("vRech").value = part.length ? c.txt : ""; vFill();
+    $x("vProd").selectedIndex = -1; $x("vPrix").value = ""; vTotal(); voiceKey = null;
+    voiceSay(X("micMany", { t: c.txt }));
+  } else {
+    voiceSay(X("micNoProd", { t: c.txt }));
+  }
+}
+function voicePrice(alts) {
+  var n = null, i;
+  for (i = 0; i < alts.length && n === null; i++) { n = parsePrice(alts[i]); }
+  if (n === null) { return voiceSay(X("micPriceBad", { t: alts[0] || "" })); }
+  voiceTotal = n;
+  openConfirm();
+}
+/* Ouvre la confirmation seulement si un produit a été choisi (voix ou liste) ET qu’un prix total est noté. */
+function openConfirm() {
+  var g = vSel(), total = voiceTotal;
+  if (total == null) { return; }
+  if (!g || g.key !== voiceKey) { return voiceSay(X("micPickFirst", { p: money(total) })); }
+  var u = Number(g.price);
+  if (!(u > 0)) { voiceTotal = null; return voiceSay(X("micNoPrice")); }
+  var q = qtyFromTotal(total, u);
+  if (q === null) { voiceTotal = null; return voiceSay(X("micNotExact", { p: money(total), u: money(u) })); }
+  if (q > sellable(g)) { voiceTotal = null; return voiceSay(X("noStock")); }
+  showConfirm(g, q, total);
+}
+function closeConfirm() { var m = $x("vConfirm"); if (m) { m.remove(); } }
+function showConfirm(g, q, total) {
+  closeConfirm();
+  var m = document.createElement("div");
+  m.className = "vmodal"; m.id = "vConfirm";
+  m.innerHTML = '<div class="vbox"><h3>' + X("cfTitle") + "</h3>" +
+    '<div class="evrow"><span>' + X("cfProd") + "</span><strong>" + esc(g.name) + "</strong></div>" +
+    '<div class="evrow"><span>' + X("cfUnit") + "</span><strong>" + money(g.price) + "</strong></div>" +
+    '<div class="evrow"><span>' + X("cfQty") + "</span><strong>" + q + " " + X("pcs") + "</strong></div>" +
+    '<div class="evrow"><span>' + X("cfTotal") + "</span><strong>" + money(total) + "</strong></div>" +
+    '<button class="main" type="button" id="vConfirmOk">' + X("cfBtn") + "</button></div>";
+  document.body.appendChild(m);
+  m.addEventListener("click", function (e) { if (e.target === m) { closeConfirm(); } });
+  $x("vConfirmOk").onclick = async function () {
+    this.disabled = true;
+    var cur = vSel();
+    closeConfirm(); voiceTotal = null;
+    if (!cur || cur.key !== g.key) { return msg(X("chooseP")); }
+    $x("vQte").value = q; $x("vPrix").value = g.price;
+    await sell();
+  };
 }
 
 /* ---------- Dettes ---------- */
@@ -608,7 +770,7 @@ document.addEventListener("change", async function (e) {
     vFill();
   } else if (t.id === "vProd") {
     var g = vSel();
-    if (g) { $x("vPrix").value = g.price; vTotal(); }
+    if (g) { $x("vPrix").value = g.price; vTotal(); voiceKey = g.key; if (voiceTotal != null) { openConfirm(); } }
   } else if (t.id === "sNom") {
     var k = norm(t.value), m = groups().filter(function (x) { return x.key === k; })[0];
     if (m && !$x("sPrixVente").value) { $x("sPrixVente").value = m.price; resume(); }
@@ -638,6 +800,8 @@ document.addEventListener("click", async function (e) {
     }
   }
   else if (a === "sell") { await sell(); }
+  else if (a === "micName") { listen("name"); }
+  else if (a === "micPrice") { listen("price"); }
   else if (a === "cancel") { await cancelSale(id); }
   else if (a === "adddebt") {
     var c = $x("kNom").value.trim(), m = parseFloat($x("kMont").value);
