@@ -33,17 +33,17 @@ normal:"Prix normal", advised:"Prix conseillé", disc:"−{x} %", atCost:"au pri
 gain:"Gain par pièce : ", left:"Reste {q} pièces"
 },
 sw: {
-mxRestock:"Za kununua tena", mxAdvice:"Bei ya kuuza haraka", cardTitle:"Stock : maamuzi",
+mxRestock:"Za kununua tena", mxAdvice:"Bei ya kuuzisha haraka", cardTitle:"Stock : maamuzi",
 rkTitle:"Orodha ya kununua tena",
 rkHelp:"Dukyo inapendekeza kiasi cha kutosha siku 30 za ventes, kwa boîtes nzima. Badilisha nombres au toa kalama kwa usichotaka.",
 rkNone:"Hakuna cha kununua tena sasa. 👍",
 out:"Imeisha", soon:"Inakaribia kuisha", noSale:"Hakuna vente kwa siku 30",
-rkInfo:"Imebaki {a} · imeuzwa {s} kwa siku 30", rkDays:"(≈ siku {d} za stock)",
+rkInfo:"Imebaki {a} · imeuzishwa {s} kwa siku 30", rkDays:"(≈ siku {d} za stock)",
 boxes:"Boîtes", eqPcs:"= pièces {p}", est:"Gharama inayokadiriwa : ", total:"Gharama yote inayokadiriwa : ",
 wa:"Tuma kwa WhatsApp", copy:"Copier orodha", copied:"Imecopié ✓", nothing:"Weka kalama kwenye angalau produit moja.",
 orderHead:"Habari, ningependa kuagiza :", orderTail:"Asante. Boutique {n}.", boxesOf:"Boîtes {b} za pièces {p}", pcs:"Pièces {p}",
-adTitle:"Bei inayoshauriwa kuuza haraka",
-adHelp:"Kwa produits zinazoisha ndani ya siku 30 au chini : Dukyo inalinganisha stock yako na ventes za siku 30 zilizopita na inakuambia pièces ngapi zinaweza kubaki. Haibadilishi bei yoyote yenyewe : kuuza kwa bei hii, iandike kwenye sehemu ya bei ya Ventes.",
+adTitle:"Bei inayoshauriwa kuuzisha haraka",
+adHelp:"Kwa produits zinazoisha ndani ya siku 30 au chini : Dukyo inalinganisha stock yako na ventes za siku 30 zilizopita na inakuambia pièces ngapi zinaweza kubaki. Haibadilishi bei yoyote yenyewe : kuuzisha kwa bei hii, iandike kwenye sehemu ya bei ya Ventes.",
 adNone:"Hakuna produit iliyo hatarini. 👍", risk:"Hatarini", expiresIn:"Inaisha baada ya siku {d}",
 normal:"Bei ya kawaida", advised:"Bei inayoshauriwa", disc:"−{x} %", atCost:"kwa bei ya kununua : unarudisha pesa yako",
 gain:"Faida kwa pièce : ", left:"Zimebaki pièces {q}"
