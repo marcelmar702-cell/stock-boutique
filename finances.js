@@ -47,8 +47,8 @@ cConf:"Effacer {n} ligne(s) de plus de {m} mois ? Les statistiques de ces pério
 },
 sw: {
 netTitle:"Faida safi", pToday:"Leo", p7:"Siku 7", pMonth:"Mois huu", pPrev:"Mois iliyopita",
-lSales:"Ventes", lCogs:"− Gharama ya produits zilizouzwa", lGross:"= Marge brute", lLoss:"− Hasara", lExp:"− Dépenses", lNet:"= Faida safi",
-netHelp:"Kununua stock si dépense : gharama yake inahesabiwa ukiuza, au kama hasara ikipotea.",
+lSales:"Ventes", lCogs:"− Gharama ya produits zilizouzishwa", lGross:"= Marge brute", lLoss:"− Hasara", lExp:"− Dépenses", lNet:"= Faida safi",
+netHelp:"Kununua stock si dépense : gharama yake inahesabiwa ukiuzisha, au kama hasara ikipotea.",
 noCost:"⚠️ Ventes {n} hazina gharama ya kununua : faida inaweza kuwa kubwa kuliko ukweli.",
 addExp:"Ongeza dépense", declLoss:"Andika hasara",
 expTitle:"Dépenses za période", lossTitle:"Hasara za période", none:"Hakuna kitu kwa période hii.",
