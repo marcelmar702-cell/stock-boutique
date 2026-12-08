@@ -3,26 +3,22 @@
 var $x = function (id) { return document.getElementById(id); };
 if (typeof db === "undefined") { return; }
 
-/* Lens V1 - étape 3 : espace Lens (crédits + création de fiches). Pas de scan encore. */
+/* Lens V1 - v3 : espace Lens de la boutique (compteurs + liste). La boutique ne crée pas et n'imprime pas de fiches :
+   c'est le propriétaire qui les livre. Le scan arrive à l'étape suivante. */
 var TX = {
-  fr: { title: "Lens", left: "Fiches restantes", newBtn: "Générer une fiche",
-        hist: "Mes fiches", none: "Aucune fiche pour le moment.",
+  fr: { title: "Lens", delivered: "Livrées", used: "Utilisées", left: "Restantes",
+        scan: "Scanner une fiche", soon: "Le scan arrive bientôt.",
+        hist: "Mes fiches", none: "Aucune fiche pour le moment. Dukyo te les livrera.",
         issued: "Prête", in_progress: "En cours", consumed: "Utilisée", cancelled: "Annulée",
-        made: "Fiche créée. Touche « Imprimer » sur la ligne.",
-        print: "Imprimer", qr_indisponible: "Générateur de QR indisponible. Vérifie ta connexion Internet.",
-        plus_de_credits: "Plus de crédits. Contacte Dukyo pour en obtenir.",
-        abonnement_expire: "Ton abonnement est expiré.",
-        boutique_inconnue: "Boutique introuvable.",
-        err: "Erreur : " }
+        err: "Erreur : " },
+  sw: { title: "Lens", delivered: "Zilizotumwa", used: "Zilizotumika", left: "Zilizobaki",
+        scan: "Skani karatasi", soon: "Skani inakuja hivi karibuni.",
+        hist: "Karatasi zangu", none: "Hakuna karatasi bado. Dukyo itakuletea.",
+        issued: "Tayari", in_progress: "Inaendelea", consumed: "Imetumika", cancelled: "Imefutwa",
+        err: "Hitilafu: " }
 };
 function X(k) { return (TX[L] && TX[L][k]) || TX.fr[k] || k; }
 function say(t) { var m = $x("lensMsg"); if (m) { m.textContent = t || ""; } }
-function human(e) {
-  var m = (e && e.message) || "";
-  var keys = ["plus_de_credits", "abonnement_expire", "boutique_inconnue", "qr_indisponible"];
-  for (var i = 0; i < keys.length; i++) { if (m.indexOf(keys[i]) > -1) { return X(keys[i]); } }
-  return X("err") + m;
-}
 
 function extend() {
   var pm = $x("pmenu");
@@ -48,30 +44,27 @@ async function openLens() {
 }
 
 async function paint() {
-  var b = await db.rpc("lens_balance", { p_shop: shopId });
-  var s = await db.from("lens_sheets").select("id,status,created_at").eq("shop_id", shopId).order("created_at", { ascending: false }).limit(20);
-  var h = '<div class="stats"><div class="stat"><strong>' + (b.error ? "?" : b.data) + "</strong><span>" + X("left") + "</span></div></div>" +
-    '<button class="main" type="button" data-lens-act="new">' + X("newBtn") + "</button>" +
-    '<p class="hint" id="lensMsg">' + (b.error ? human(b.error) : "") + "</p>" +
-    "<h3>" + X("hist") + "</h3>";
-  var rows = (s.data || []);
+  var s = await db.from("lens_sheets").select("id,status,created_at").eq("shop_id", shopId).order("created_at", { ascending: false }).limit(1000);
+  if (s.error) { $x("sheetBody").innerHTML = '<p class="hint">' + X("err") + String(s.error.message || "") + "</p>"; return; }
+  var rows = s.data || [], n = { issued: 0, in_progress: 0, consumed: 0, cancelled: 0 };
+  rows.forEach(function (r) { if (n[r.status] !== undefined) { n[r.status]++; } });
+  var livrees = n.issued + n.in_progress + n.consumed;
+  var h = '<div class="stats">' +
+    '<div class="stat"><strong>' + livrees + "</strong><span>" + X("delivered") + "</span></div>" +
+    '<div class="stat"><strong>' + n.consumed + "</strong><span>" + X("used") + "</span></div>" +
+    '<div class="stat"><strong>' + (n.issued + n.in_progress) + "</strong><span>" + X("left") + "</span></div></div>" +
+    '<button class="main" type="button" data-lens-scan="1">' + X("scan") + "</button>" +
+    '<p class="hint" id="lensMsg"></p><h3>' + X("hist") + "</h3>";
   if (!rows.length) { h += '<p class="hint">' + X("none") + "</p>"; }
-  rows.forEach(function (r) {
+  rows.slice(0, 20).forEach(function (r) {
     h += '<div class="ligne"><span><b>' + X(r.status) + "</b><br><small>" +
-      String(r.created_at).slice(0, 10).split("-").reverse().join("/") + " · " + r.id.slice(0, 8) + "</small></span>" +
-      (r.status === "issued" ? '<button type="button" data-lens-print="' + r.id + '">' + X("print") + "</button>" : "") + "</div>";
+      String(r.created_at).slice(0, 10).split("-").reverse().join("/") + " · " + r.id.slice(0, 8) + "</small></span></div>";
   });
   $x("sheetBody").innerHTML = h;
 }
 
-document.addEventListener("click", async function (e) {
-  var b = e.target.closest("[data-lens-act]");
-  if (!b || b.disabled) { return; }
-  b.disabled = true;
-  var r = await db.rpc("lens_new_sheet", { p_shop: shopId });
-  if (r.error) { b.disabled = false; return say(human(r.error)); }
-  await paint();
-  say(X("made"));
+document.addEventListener("click", function (e) {
+  if (e.target.closest("[data-lens-scan]")) { say(X("soon")); }
 });
 
 /* ---------- Impression de la fiche A4 (paysage) ---------- */
@@ -131,19 +124,7 @@ function sheetHtml(id, shopName) {
   }
   return h + '<div class="ft">Fiche à usage unique : une fois scannée, elle ne peut plus servir. Garder la feuille bien à plat, 4 coins noirs visibles sur la photo.</div></div>';
 }
-document.addEventListener("click", async function (e) {
-  var b = e.target.closest("[data-lens-print]");
-  if (!b || b.disabled) { return; }
-  b.disabled = true;
-  try {
-    await loadQR();
-    var sh = await db.from("shops").select("name").eq("id", shopId).single();
-    if (!$x("lensPrintCss")) { document.head.insertAdjacentHTML("beforeend", '<style id="lensPrintCss">' + PCSS + "</style>"); }
-    if (!$x("lensPrint")) { document.body.insertAdjacentHTML("beforeend", '<div id="lensPrint"></div>'); }
-    $x("lensPrint").innerHTML = sheetHtml(b.dataset.lensPrint, sh.data && sh.data.name);
-    window.print();
-  } catch (err) { say(human(err)); }
-  b.disabled = false;
-});
+/* Outils partagés avec l'écran propriétaire (lensadmin.js) */
+window.DKLens = { loadQR: loadQR, qrSvg: qrSvg, sheetHtml: sheetHtml, PCSS: PCSS };
 window.addEventListener("afterprint", function () { if ($x("lensPrint")) { $x("lensPrint").innerHTML = ""; } });
 })();
