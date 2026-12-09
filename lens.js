@@ -54,12 +54,7 @@ async function paint() {
     '<div class="stat"><strong>' + n.consumed + "</strong><span>" + X("used") + "</span></div>" +
     '<div class="stat"><strong>' + (n.issued + n.in_progress) + "</strong><span>" + X("left") + "</span></div></div>" +
     '<button class="main" type="button" data-lens-scan="1">' + X("scan") + "</button>" +
-    '<p class="hint" id="lensMsg"></p><h3>' + X("hist") + "</h3>";
-  if (!rows.length) { h += '<p class="hint">' + X("none") + "</p>"; }
-  rows.slice(0, 20).forEach(function (r) {
-    h += '<div class="ligne"><span><b>' + X(r.status) + "</b><br><small>" +
-      String(r.created_at).slice(0, 10).split("-").reverse().join("/") + " · " + r.id.slice(0, 8) + "</small></span></div>";
-  });
+    '<p class="hint" id="lensMsg"></p>';
   $x("sheetBody").innerHTML = h;
 }
 
