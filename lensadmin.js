@@ -212,8 +212,14 @@ async function sharePdf() {
 }
 function downloadPdf() {
   if (!pdfFile) { return; }
-  var u = URL.createObjectURL(pdfFile), a = document.createElement("a");
-  a.href = u; a.download = pdfFile.name; document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
+  /* data: au lieu de blob: (le téléchargement d'un blob échoue sur certains téléphones) */
+  var fr = new FileReader();
+  fr.onload = function () {
+    var a = document.createElement("a");
+    a.href = fr.result; a.download = pdfFile.name;
+    document.body.appendChild(a); a.click(); a.remove();
+  };
+  fr.onerror = function () { say(X("err") + "PDF"); };
+  fr.readAsDataURL(pdfFile);
 }
 })();
