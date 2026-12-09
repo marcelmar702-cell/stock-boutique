@@ -54,16 +54,16 @@ function stopCam() {
 }
 function closePanel() { stopCam(); var p = panel(); if (p) { p.remove(); } }
 
-function start() {
+function start(opts) {
   if (panel()) { return; }
   busy = false; opening = false;
   document.body.insertAdjacentHTML("beforeend",
-    '<div id="lensScanPanel" style="position:fixed;inset:0;z-index:70;overflow:auto;padding:16px;background:var(--bg,#111826);color:var(--text,#fff)">' +
+    '<div id="lensScanPanel" style="position:fixed;inset:0;z-index:99999;overflow:auto;padding:16px;background:var(--bg,#111826);color:var(--text,#fff)">' +
     "<h2>" + X("title") + '</h2><div id="lensScanBody"></div><p id="lensScanMsg" style="margin:12px 0"></p>' +
     '<label id="lensScanImpLbl" style="display:block;text-align:center;padding:14px;border:1px solid #888;border-radius:8px;margin-bottom:10px">' + X("imp") +
     '<input id="lensScanImport" type="file" accept="image/*" style="display:none"></label>' +
     '<button type="button" id="lensScanCancel" style="width:100%;padding:14px">' + X("cancel") + "</button></div>");
-  openCam();
+  if (!(opts && opts.noCam)) { openCam(); }
 }
 
 async function openCam() {
@@ -94,6 +94,9 @@ async function openCam() {
 async function onFile(e) {
   var f = e.target.files && e.target.files[0];
   e.target.value = "";
+  processFile(f);
+}
+async function processFile(f) {
   if (!f || opening) { return; }
   busy = true;
   try {
@@ -140,5 +143,5 @@ document.addEventListener("click", function (e) {
   else if (e.target.closest("#lensScanAgain")) { closePanel(); start(); }
 });
 
-window.DKLensScan = { start: start, onOpened: null };
+window.DKLensScan = { start: start, onOpened: null, importFile: function (f) { start({ noCam: true }); return processFile(f); } };
 })();
