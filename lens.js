@@ -59,7 +59,9 @@ async function paint() {
 }
 
 document.addEventListener("click", function (e) {
-  if (e.target.closest("[data-lens-scan]")) { say(X("soon")); }
+  if (e.target.closest("[data-lens-scan]")) {
+    if (window.DKLensScan) { window.DKLensScan.start(); } else { say(X("soon")); }
+  }
 });
 
 /* ---------- Impression de la fiche A4 (paysage) ---------- */
