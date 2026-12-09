@@ -7,12 +7,12 @@ if (typeof db === "undefined") { return; }
    c'est le propriétaire qui les livre. Le scan arrive à l'étape suivante. */
 var TX = {
   fr: { title: "Lens", delivered: "Livrées", used: "Utilisées", left: "Restantes",
-        scan: "Scanner une fiche", soon: "Le scan arrive bientôt.",
+        scan: "Scanner une fiche", imp: "Importer une photo", soon: "Le scan arrive bientôt.",
         hist: "Mes fiches", none: "Aucune fiche pour le moment. Dukyo te les livrera.",
         issued: "Prête", in_progress: "En cours", consumed: "Utilisée", cancelled: "Annulée",
         err: "Erreur : " },
   sw: { title: "Lens", delivered: "Zilizotumwa", used: "Zilizotumika", left: "Zilizobaki",
-        scan: "Skani karatasi", soon: "Skani inakuja hivi karibuni.",
+        scan: "Skani karatasi", imp: "Leta picha", soon: "Skani inakuja hivi karibuni.",
         hist: "Karatasi zangu", none: "Hakuna karatasi bado. Dukyo itakuletea.",
         issued: "Tayari", in_progress: "Inaendelea", consumed: "Imetumika", cancelled: "Imefutwa",
         err: "Hitilafu: " }
@@ -54,10 +54,17 @@ async function paint() {
     '<div class="stat"><strong>' + n.consumed + "</strong><span>" + X("used") + "</span></div>" +
     '<div class="stat"><strong>' + (n.issued + n.in_progress) + "</strong><span>" + X("left") + "</span></div></div>" +
     '<button class="main" type="button" data-lens-scan="1">' + X("scan") + "</button>" +
+    '<label class="main" style="display:block;text-align:center;margin-top:10px;cursor:pointer">' + X("imp") + '<input id="lensHomeImport" type="file" accept="image/*" style="display:none"></label>' +
     '<p class="hint" id="lensMsg"></p>';
   $x("sheetBody").innerHTML = h;
 }
 
+document.addEventListener("change", function (e) {
+  if (e.target.id !== "lensHomeImport") { return; }
+  var f = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (f && window.DKLensScan) { window.DKLensScan.importFile(f); } else { say(X("soon")); }
+});
 document.addEventListener("click", function (e) {
   if (e.target.closest("[data-lens-scan]")) {
     if (window.DKLensScan) { window.DKLensScan.start(); } else { say(X("soon")); }
