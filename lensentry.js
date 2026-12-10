@@ -67,6 +67,7 @@ function blankRow() { return { name: "", kind: "", boxes: "", pieces: "", boxPri
 function open(info, draft) {
   var until = Date.parse(info && info.lock_until) || (Date.now() + 30 * 60000);
   S = { sheet: info.sheet_id, until: until, importId: uuid(), rows: [blankRow()], photoUrl: "", mode: "form", msg: "" };
+  if (info && info.photo && !draft) { S.photoUrl = URL.createObjectURL(info.photo); }
   if (draft) { S.sheet = draft.sheet; S.until = draft.until; S.importId = draft.importId; S.rows = draft.rows.length ? draft.rows : [blankRow()]; }
   save();
   build();
