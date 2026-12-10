@@ -18,7 +18,7 @@ var TX = {
         close: "Fermer", maxRows: "10 lignes au maximum.",
         fiche_deja_utilisee: "Cette fiche est déjà utilisée.", fiche_non_ouverte: "Cette fiche n'est pas ouverte. Rescanne-la.",
         verrou_expire: "Les 30 minutes sont écoulées. Rescanne la fiche.", abonnement_expire: "Ton abonnement est expiré.",
-        lignes_invalides: "Lignes invalides (10 maximum).", fiche_inconnue: "Cette fiche n'existe pas ou n'est pas à ta boutique.",
+        lignes_invalides: "Lignes invalides (10 maximum).", fiche_vide: "La fiche est vide : ajoute au moins une ligne.", fiche_inconnue: "Cette fiche n'existe pas ou n'est pas à ta boutique.",
         offline: "Pas de connexion. Tes lignes sont gardées : réessaie.", err: "Erreur : " },
   sw: { title: "Kuingiza karatasi", photo: "Picha ya karatasi", take: "Piga picha", pick: "Leta picha",
         help: "Angalia picha na uandike kila mstari wa karatasi.", line: "Mstari", name: "Jina la bidhaa", kind: "Aina",
@@ -33,7 +33,7 @@ var TX = {
         close: "Funga", maxRows: "Mistari 10 tu.",
         fiche_deja_utilisee: "Karatasi hii imeshatumika.", fiche_non_ouverte: "Karatasi hii haijafunguliwa. Iskani tena.",
         verrou_expire: "Dakika 30 zimeisha. Skani karatasi tena.", abonnement_expire: "Usajili wako umeisha.",
-        lignes_invalides: "Mistari si sahihi (isizidi 10).", fiche_inconnue: "Karatasi hii haipo au si ya duka lako.",
+        lignes_invalides: "Mistari si sahihi (isizidi 10).", fiche_vide: "Karatasi ni tupu: ongeza angalau mstari mmoja.", fiche_inconnue: "Karatasi hii haipo au si ya duka lako.",
         offline: "Hakuna mtandao. Mistari yako imehifadhiwa: jaribu tena.", err: "Hitilafu: " }
 };
 function X(k, v) {
@@ -155,7 +155,7 @@ async function send() {
   sending = false;
   if (r.error) {
     var m = String(r.error.message || ""), code = "";
-    ["fiche_deja_utilisee", "fiche_non_ouverte", "verrou_expire", "abonnement_expire", "lignes_invalides", "fiche_inconnue"].forEach(function (c) { if (m.indexOf(c) >= 0) { code = c; } });
+    ["fiche_deja_utilisee", "fiche_non_ouverte", "verrou_expire", "abonnement_expire", "lignes_invalides", "fiche_vide", "fiche_inconnue"].forEach(function (c) { if (m.indexOf(c) >= 0) { code = c; } });
     if (code === "fiche_deja_utilisee" || code === "verrou_expire" || code === "fiche_non_ouverte" || code === "fiche_inconnue") { clearDraft(); }
     S.msg = code ? X(code) : (/fetch|network|failed|timeout/i.test(m) ? X("offline") : X("err") + m);
     return renderRecap($x("lensEntPanel"));
