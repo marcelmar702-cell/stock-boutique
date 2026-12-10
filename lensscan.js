@@ -85,7 +85,7 @@ async function openCam() {
       cv.width = v.videoWidth; cv.height = v.videoHeight;
       cv.getContext("2d").drawImage(v, 0, 0);
       var txt = await readCanvas(cv);
-      if (txt) { await handle(txt); }
+      if (txt) { await handle(txt, await blobOf(cv)); }
     } catch (e) { /* image illisible : on continue */ }
     busy = false;
   }, 300);
@@ -105,12 +105,16 @@ async function processFile(f) {
     cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
     cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height);
     var txt = await readCanvas(cv);
-    if (txt) { await handle(txt); } else { say(X("nofound"), true); }
+    if (txt) { await handle(txt, f); } else { say(X("nofound"), true); }
   } catch (err) { say(X("nofound"), true); }
   busy = false;
 }
 
-async function handle(txt) {
+function blobOf(cv) {
+  return new Promise(function (ok) { try { cv.toBlob(function (b) { ok(b); }, "image/jpeg", 0.92); } catch (e) { ok(null); } });
+}
+
+async function handle(txt, photo) {
   if (opening) { return; }
   var m = RE.exec(String(txt).trim());
   if (!m) { say(X("bad"), true); return; }
@@ -127,7 +131,7 @@ async function handle(txt) {
     return endButtons();
   }
   var info = r.data || {};
-  if (window.DKLensScan && typeof window.DKLensScan.onOpened === "function") { closePanel(); return window.DKLensScan.onOpened(info); }
+  if (window.DKLensScan && typeof window.DKLensScan.onOpened === "function") { closePanel(); return window.DKLensScan.onOpened(Object.assign({}, info, { photo: photo || null })); }
   say(X("ok") + " " + X("okmore"));
   endButtons();
 }
