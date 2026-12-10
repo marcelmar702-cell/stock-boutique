@@ -46,8 +46,11 @@ async function openLens() {
 async function paint() {
   var s = await db.from("lens_sheets").select("id,status,created_at").eq("shop_id", shopId).order("created_at", { ascending: false }).limit(1000);
   if (s.error) { $x("sheetBody").innerHTML = '<p class="hint">' + X("err") + String(s.error.message || "") + "</p>"; return; }
-  var pend = 0;
-  try { var pc = await db.rpc("lens_pending_count", { p_shop: shopId }); if (!pc.error) { pend = pc.data || 0; } } catch (e) { pend = 0; }
+  var pend = null, pendErr = "";
+  try {
+    var pc = await db.rpc("lens_pending_count", { p_shop: shopId });
+    if (pc.error) { pendErr = String(pc.error.message || ""); } else { pend = pc.data || 0; }
+  } catch (e) { pendErr = String(e && e.message || e); }
   var rows = s.data || [], n = { issued: 0, in_progress: 0, consumed: 0, cancelled: 0 };
   rows.forEach(function (r) { if (n[r.status] !== undefined) { n[r.status]++; } });
   var livrees = n.issued + n.in_progress + n.consumed;
@@ -58,7 +61,8 @@ async function paint() {
     ((window.DKLensEntry && window.DKLensEntry.hasDraft()) ? '<button class="main" type="button" data-lens-resume="1" style="margin-bottom:10px">' + X("resume") + "</button>" : "") +
     '<button class="main" type="button" data-lens-scan="1">' + X("scan") + "</button>" +
     '<label class="main" style="display:block;text-align:center;margin-top:10px;cursor:pointer">' + X("imp") + '<input id="lensHomeImport" type="file" accept="image/*" style="display:none"></label>' +
-    (pend > 0 ? '<button type="button" data-lens-review="1" style="width:100%;padding:12px;margin-top:10px">' + X("review") + " (" + pend + ")</button>" : "") +
+    '<button type="button" data-lens-review="1" style="width:100%;padding:12px;margin-top:10px">' + X("review") + (pend === null ? "" : " (" + pend + ")") + "</button>" +
+    (pendErr ? '<p class="hint">' + X("err") + pendErr.replace(/[<>&"]/g, "") + "</p>" : "") +
     '<p class="hint" id="lensMsg"></p>';
   $x("sheetBody").innerHTML = h;
 }
