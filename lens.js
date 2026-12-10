@@ -7,12 +7,12 @@ if (typeof db === "undefined") { return; }
    c'est le propriétaire qui les livre. Le scan arrive à l'étape suivante. */
 var TX = {
   fr: { title: "Lens", delivered: "Livrées", used: "Utilisées", left: "Restantes",
-        scan: "Scanner une fiche", imp: "Importer une photo", soon: "Le scan arrive bientôt.",
+        scan: "Scanner une fiche", imp: "Importer une photo", resume: "Reprendre la fiche en cours", soon: "Le scan arrive bientôt.",
         hist: "Mes fiches", none: "Aucune fiche pour le moment. Dukyo te les livrera.",
         issued: "Prête", in_progress: "En cours", consumed: "Utilisée", cancelled: "Annulée",
         err: "Erreur : " },
   sw: { title: "Lens", delivered: "Zilizotumwa", used: "Zilizotumika", left: "Zilizobaki",
-        scan: "Skani karatasi", imp: "Leta picha", soon: "Skani inakuja hivi karibuni.",
+        scan: "Skani karatasi", imp: "Leta picha", resume: "Endelea na karatasi inayoendelea", soon: "Skani inakuja hivi karibuni.",
         hist: "Karatasi zangu", none: "Hakuna karatasi bado. Dukyo itakuletea.",
         issued: "Tayari", in_progress: "Inaendelea", consumed: "Imetumika", cancelled: "Imefutwa",
         err: "Hitilafu: " }
@@ -53,6 +53,7 @@ async function paint() {
     '<div class="stat"><strong>' + livrees + "</strong><span>" + X("delivered") + "</span></div>" +
     '<div class="stat"><strong>' + n.consumed + "</strong><span>" + X("used") + "</span></div>" +
     '<div class="stat"><strong>' + (n.issued + n.in_progress) + "</strong><span>" + X("left") + "</span></div></div>" +
+    ((window.DKLensEntry && window.DKLensEntry.hasDraft()) ? '<button class="main" type="button" data-lens-resume="1" style="margin-bottom:10px">' + X("resume") + "</button>" : "") +
     '<button class="main" type="button" data-lens-scan="1">' + X("scan") + "</button>" +
     '<label class="main" style="display:block;text-align:center;margin-top:10px;cursor:pointer">' + X("imp") + '<input id="lensHomeImport" type="file" accept="image/*" style="display:none"></label>' +
     '<p class="hint" id="lensMsg"></p>';
@@ -129,6 +130,6 @@ function sheetHtml(id, shopName) {
   return h + '<div class="ft">Fiche à usage unique : une fois scannée, elle ne peut plus servir. Garder la feuille bien à plat, 4 coins noirs visibles sur la photo.</div></div>';
 }
 /* Outils partagés avec l'écran propriétaire (lensadmin.js) */
-window.DKLens = { loadQR: loadQR, qrSvg: qrSvg, sheetHtml: sheetHtml, PCSS: PCSS };
+window.DKLens = { refresh: function () { if ($x("sheetBody") && !$x("sheet").classList.contains("hidden")) { paint(); } }, loadQR: loadQR, qrSvg: qrSvg, sheetHtml: sheetHtml, PCSS: PCSS };
 window.addEventListener("afterprint", function () { if ($x("lensPrint")) { $x("lensPrint").innerHTML = ""; } });
 })();
