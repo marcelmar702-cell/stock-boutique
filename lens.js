@@ -48,8 +48,8 @@ async function paint() {
   if (s.error) { $x("sheetBody").innerHTML = '<p class="hint">' + X("err") + String(s.error.message || "") + "</p>"; return; }
   var pend = null, pendErr = "";
   try {
-    var pc = await db.rpc("lens_pending_count", { p_shop: shopId });
-    if (pc.error) { pendErr = String(pc.error.message || ""); } else { pend = pc.data || 0; }
+    var pc = await db.rpc("lens_pending_list", { p_shop: shopId });
+    if (pc.error) { pendErr = String(pc.error.message || ""); } else { pend = Array.isArray(pc.data) ? pc.data.length : 0; }
   } catch (e) { pendErr = String(e && e.message || e); }
   var rows = s.data || [], n = { issued: 0, in_progress: 0, consumed: 0, cancelled: 0 };
   rows.forEach(function (r) { if (n[r.status] !== undefined) { n[r.status]++; } });
