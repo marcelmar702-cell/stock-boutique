@@ -7,12 +7,12 @@ if (typeof db === "undefined") { return; }
    c'est le propriétaire qui les livre. Le scan arrive à l'étape suivante. */
 var TX = {
   fr: { title: "Lens", delivered: "Livrées", used: "Utilisées", left: "Restantes",
-        scan: "Scanner une fiche", imp: "Importer une photo", resume: "Reprendre la fiche en cours", soon: "Le scan arrive bientôt.",
+        scan: "Scanner une fiche", imp: "Importer une photo", resume: "Reprendre la fiche en cours", review: "À vérifier", soon: "Le scan arrive bientôt.",
         hist: "Mes fiches", none: "Aucune fiche pour le moment. Dukyo te les livrera.",
         issued: "Prête", in_progress: "En cours", consumed: "Utilisée", cancelled: "Annulée",
         err: "Erreur : " },
   sw: { title: "Lens", delivered: "Zilizotumwa", used: "Zilizotumika", left: "Zilizobaki",
-        scan: "Skani karatasi", imp: "Leta picha", resume: "Endelea na karatasi inayoendelea", soon: "Skani inakuja hivi karibuni.",
+        scan: "Skani karatasi", imp: "Leta picha", resume: "Endelea na karatasi inayoendelea", review: "Za kukagua", soon: "Skani inakuja hivi karibuni.",
         hist: "Karatasi zangu", none: "Hakuna karatasi bado. Dukyo itakuletea.",
         issued: "Tayari", in_progress: "Inaendelea", consumed: "Imetumika", cancelled: "Imefutwa",
         err: "Hitilafu: " }
@@ -46,6 +46,8 @@ async function openLens() {
 async function paint() {
   var s = await db.from("lens_sheets").select("id,status,created_at").eq("shop_id", shopId).order("created_at", { ascending: false }).limit(1000);
   if (s.error) { $x("sheetBody").innerHTML = '<p class="hint">' + X("err") + String(s.error.message || "") + "</p>"; return; }
+  var pend = 0;
+  try { var pc = await db.rpc("lens_pending_count", { p_shop: shopId }); if (!pc.error) { pend = pc.data || 0; } } catch (e) { pend = 0; }
   var rows = s.data || [], n = { issued: 0, in_progress: 0, consumed: 0, cancelled: 0 };
   rows.forEach(function (r) { if (n[r.status] !== undefined) { n[r.status]++; } });
   var livrees = n.issued + n.in_progress + n.consumed;
@@ -56,6 +58,7 @@ async function paint() {
     ((window.DKLensEntry && window.DKLensEntry.hasDraft()) ? '<button class="main" type="button" data-lens-resume="1" style="margin-bottom:10px">' + X("resume") + "</button>" : "") +
     '<button class="main" type="button" data-lens-scan="1">' + X("scan") + "</button>" +
     '<label class="main" style="display:block;text-align:center;margin-top:10px;cursor:pointer">' + X("imp") + '<input id="lensHomeImport" type="file" accept="image/*" style="display:none"></label>' +
+    (pend > 0 ? '<button type="button" data-lens-review="1" style="width:100%;padding:12px;margin-top:10px">' + X("review") + " (" + pend + ")</button>" : "") +
     '<p class="hint" id="lensMsg"></p>';
   $x("sheetBody").innerHTML = h;
 }
