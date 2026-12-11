@@ -1,8 +1,11 @@
 (function () {
 "use strict";
 var $x = function (id) { return document.getElementById(id); };
-var pm = $x("pmenu");
-if (!pm) { return; }
+var started = false;
+function init() {
+  var pm = $x("pmenu");
+  if (!pm || started) { return started; }
+  started = true;
 
 /* Menu profil du PROPRIÉTAIRE : on range les boutons. Les anciens boutons restent cachés et continuent de marcher.
    Accueil / Abonnements / Paiements / Boutiques sont déjà dans la barre du bas. Pour revenir en arrière : retirer menuowner.js dans index.html. */
@@ -57,10 +60,18 @@ pm.addEventListener("click", function (e) {
   $x("sheet").classList.remove("hidden");
   $x("sheet").scrollTop = 0;
 });
-$x("sheetBody").addEventListener("click", function (e) {
-  var b = e.target.closest("[data-xogo]");
+document.addEventListener("click", function (e) {
+  var b = e.target.closest && e.target.closest("[data-xogo]");
   if (!b) { return; }
   var o = pm.querySelector(GROUP[Number(b.dataset.xogo)]);
   if (o) { o.click(); }
 });
+window.DKMenuOwnerOK = true;
+tidy();
+return true;
+}
+/* habillage.js crée le menu : on attend qu'il existe, quel que soit l'ordre des scripts */
+if (!init()) {
+  var tries = 0, t = setInterval(function () { if (init() || ++tries > 80) { clearInterval(t); } }, 250);
+}
 })();
