@@ -110,13 +110,14 @@ window.DKLensAdmin = { buildPdf: buildPdf, drawSheet: drawSheet, open: function 
 
 /* ---------- bouton flottant + panneau ---------- */
 function ensureBtn() {
+  if (window.DKMenuOwnerOK) { var ob = $x("lensOwnBtn"); if (ob) { ob.remove(); } return; }
   var own = $x("own"), b = $x("lensOwnBtn");
   var show = own && !own.classList.contains("hidden");
   if (show && !b) {
     document.body.insertAdjacentHTML("beforeend", '<button type="button" id="lensOwnBtn" style="position:fixed;right:12px;bottom:76px;z-index:50;padding:12px 16px;border-radius:24px;border:0;font-weight:700;background:#ff8a00;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.4)">' + X("open") + "</button>");
   } else if (!show && b) { b.remove(); }
 }
-/* le bouton flottant orange est remplacé par « Fiches Lens » dans le menu profil (menuowner.js) */
+setInterval(ensureBtn, 1000); /* le bouton orange disparaît seulement si le menu rangé (menuowner.js) est actif */
 
 document.addEventListener("click", function (e) {
   if (e.target.closest("#lensOwnBtn")) { openPanel(); }
