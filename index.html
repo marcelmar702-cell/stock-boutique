@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1f5eff">
 <title>Dukyo</title>
+<link rel="preload" as="image" href="icon-192.png">
 <style>
 :root{--bg:#f4f6fb;--bg2:#dce6fb;--card:rgba(255,255,255,.72);--field:rgba(240,244,252,.95);--text:#1b2433;--muted:#5d6b82;--accent:#1f5eff;--accent2:#3f7bff;--accent-text:#fff;--border:rgba(31,60,120,.18);--shadow:0 12px 40px rgba(31,60,120,.16);--error:#b3261e;--ok:#1b7a3d;--warn:#a15c00;--glow:20,130,150;--glow-alpha:.55}
 :root[data-theme="dark"]{--bg:#10151f;--bg2:#131c36;--card:rgba(20,28,48,.7);--field:rgba(9,14,27,.75);--text:#eef2fa;--muted:#9fb0c9;--accent:#6c93ff;--accent2:#9db6ff;--accent-text:#0d1424;--border:rgba(159,176,201,.22);--shadow:0 12px 40px rgba(0,0,0,.5);--error:#ff8a80;--ok:#7ddc9a;--warn:#ffc266;--glow:130,225,200;--glow-alpha:.85}
@@ -21,6 +22,10 @@ body,.card,input,button{transition:background-color .3s ease,color .3s ease,bord
 .lang button{width:auto;margin:0;background:none;border:1px solid var(--border);color:var(--muted);padding:6px 11px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;min-width:38px}
 .lang button.on{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
 #btn-theme{font-size:16px;line-height:1;background:var(--field);color:var(--text)}
+.minilogo{flex:none;line-height:0}
+.dklogo{display:block;width:52px;height:52px;border-radius:12px;background:#000}
+.biglogo{line-height:0}
+.dkbig{display:block;width:min(300px,86%);height:auto;margin:0 auto 12px;border-radius:20px;background:#000}
 h1.logo{margin:0;font-size:30px;font-weight:800;letter-spacing:-.3px;
  background-image:linear-gradient(110deg,transparent 42%,rgba(255,255,255,.5) 50%,transparent 58%),linear-gradient(90deg,var(--accent) 0 58%,#1f9d6b 58% 100%);
  background-size:250% 100%,100% 100%;background-repeat:no-repeat;-webkit-background-clip:text;background-clip:text;color:transparent;animation:brille 7s ease-in-out infinite}
@@ -125,7 +130,7 @@ h3{margin:18px 0 6px;font-size:16px}
 
 <div class="card">
   <div class="top">
-    <h1 class="logo">Dukyo</h1>
+    <div class="minilogo"><img class="dklogo" src="icon-192.png" width="52" height="52" alt="Dukyo"></div>
     <div class="lang">
       <button id="btn-fr" type="button" onclick="langue('fr');afficher()">FR</button>
       <button id="btn-sw" type="button" onclick="langue('sw');afficher()">SW</button>
@@ -164,6 +169,7 @@ h3{margin:18px 0 6px;font-size:16px}
   </div>
 
   <div id="bienvenue" class="hidden">
+    <div class="biglogo"><img class="dkbig" src="logo.png" width="300" height="300" alt="Dukyo" loading="lazy"></div>
     <h2><span data-t="karibu"></span> <span id="wNom"></span> !</h2>
     <p class="sub" data-t="wIntro"></p>
     <div class="etape"><span class="ico">📦</span><div><b data-t="w1t"></b><p data-t="w1d"></p></div></div>
@@ -550,9 +556,9 @@ langue(L);
 initFond();
 afficher();
 </script>
-<script src="abonnements.js?v=1"></script>
+<script src="abonnements.js?v=2"></script>
 <script src="boutique.js?v=7"></script>
-<script src="habillage.js?v=2"></script>
+<script src="habillage.js?v=3"></script>
 <script src="prix.js?v=1"></script>
  <script src="notif.js?v=1"></script>
  <script src="dettes.js?v=1"></script>
@@ -565,7 +571,7 @@ afficher();
  <script src="finances.js?v=2"></script>
  <script src="stock.js?v=2"></script>
 <script src="telephone.js?v=1"></script>
-<script src="logo.js?v=1"></script>
+<script src="logo.js?v=2"></script>
  <script src="installation.js?v=1"></script>
 <script src="guide.js?v=1"></script>
  <script src="menu.js?v=1"></script>
