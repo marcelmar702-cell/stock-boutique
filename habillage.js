@@ -59,11 +59,7 @@ function logo(sfx, full) {
   "</svg>";
 }
 
-document.querySelectorAll(".logosvg,.logoimg,.brand,h1.logo").forEach(function (e) { e.remove(); });
 var top = document.querySelector(".top");
-top.insertAdjacentHTML("afterbegin", '<div class="minilogo">' + logo("m", false) + "</div>");
-var bv = $x("bienvenue");
-if (bv) { bv.insertAdjacentHTML("afterbegin", '<div class="biglogo">' + logo("g", true) + "</div>"); }
 
 var sl = document.querySelector('.card > p.sub[data-t="slogan"]');
 if (sl) { sl.style.display = "none"; }
