@@ -2,6 +2,7 @@
 "use strict";
 var $x = function (id) { return document.getElementById(id); };
 var sv = $x("shopView");
+var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 if (!sv || typeof db === "undefined") { return; }
 
 /* Onglet Produits : grand tableau de recharge et de vente (remplace le formulaire d'ajout).
@@ -9,7 +10,7 @@ if (!sv || typeof db === "undefined") { return; }
 var TX = {
   fr: { title: "Produits", mRech: "Recharge", mVente: "Vente", search: "Tape une lettre ou un nom", n: "N°", prod: "Produit", bx: "Boîtes", pc: "Pièces/boîte",
         bp: "Prix boîte", sp: "Prix pièce", kind: "Type", date: "Date d'expiration", amt: "Montant vendu", pcs: "Pièces", first: "À vendre d'abord", ok: "OK",
-        food: "Aliment", cosmetic: "Cosmét.", other: "Autre", more: "Voir 10 de plus ({n} restants)", newp: "+ Nouveau produit", name: "Nom du produit",
+        food: "Aliment", cosmetic: "Cosmét.", other: "Autre", more: "Voir 10 de plus ({n} restants)", newp: "+ Nouveau produit", name: "✏ Écris le nom ici",
         confR: "Confirmer la recharge", confV: "Confirmer la vente", confForce: "Confirmer quand même", needOne: "Coche OK sur au moins une ligne.",
         badLine: "Ligne {n} ({name}) : {err}",
         eName: "nom manquant", eBx: "boîtes (1 ou plus)", ePc: "pièces par boîte", eBp: "prix de la boîte", eSp: "prix de vente", eDate: "date incorrecte",
@@ -19,10 +20,16 @@ var TX = {
         forceHelp: "Vérifie ces lignes. Si tu es sûr, touche « Confirmer quand même ».",
         done: "{n} ligne(s) enregistrée(s).", doneDrop: " Manque à gagner : {d}.", doneLoss: " Perte : {d}.", doneStat: " (le montant réellement encaissé est enregistré dans les statistiques)",
         confLoss: "Prix de vente sous le coût pour : {names}. Continuer ?", sure: "Enregistrer {n} ligne(s) ?", err: "Erreur : ", wait: "…", none: "Aucun produit.",
-        jj: "JJ", mm: "MM", aa: "AAAA" },
+        jj: "JJ", mm: "MM", aa: "AAAA",
+        vBtn: "🎤 Vente vocale", vListen: "🎤 J’écoute… (toucher pour arrêter)", vSayName: "Dis le nom du produit (ou une lettre).",
+        vSayPrice: "{p} : dis maintenant le montant vendu.", vLetter: "Lettre {l} : {n} produit(s). Dis le nom complet.", vMany: "{n} produits correspondent. Dis le nom complet.",
+        vNone: "Aucun produit ne correspond à « {t} ».", vBadPrice: "Montant non compris : « {t} ». Dis par exemple : mille cinq cents.",
+        vDone: "{p} : {n} pièce(s) pour {m}. Vérifie, puis touche Confirmer.", micNone: "Le micro n’est pas disponible sur ce téléphone.",
+        micDenied: "Accès au micro refusé. Autorise le micro dans les réglages du navigateur.", micNoSpeech: "Je n’ai rien entendu. Touche le micro et réessaie.",
+        micNet: "Pas de connexion pour la reconnaissance vocale.", micErr: "Erreur du micro : {e}" },
   sw: { title: "Bidhaa", mRech: "Kujaza stoku", mVente: "Mauzo", search: "Andika herufi au jina", n: "Na.", prod: "Bidhaa", bx: "Masanduku", pc: "Vipande/sanduku",
         bp: "Bei ya sanduku", sp: "Bei ya kipande", kind: "Aina", date: "Tarehe ya kuisha muda", amt: "Kiasi kilichouzwa", pcs: "Vipande", first: "Uza kwanza", ok: "SAWA",
-        food: "Chakula", cosmetic: "Vipodozi", other: "Nyingine", more: "Ona 10 zaidi ({n} zimebaki)", newp: "+ Bidhaa mpya", name: "Jina la bidhaa",
+        food: "Chakula", cosmetic: "Vipodozi", other: "Nyingine", more: "Ona 10 zaidi ({n} zimebaki)", newp: "+ Bidhaa mpya", name: "✏ Andika jina hapa",
         confR: "Thibitisha kujaza stoku", confV: "Thibitisha mauzo", confForce: "Thibitisha hata hivyo", needOne: "Weka SAWA kwenye angalau mstari mmoja.",
         badLine: "Mstari {n} ({name}): {err}",
         eName: "jina halipo", eBx: "masanduku (1 au zaidi)", ePc: "vipande kwa sanduku", eBp: "bei ya sanduku", eSp: "bei ya kuuza", eDate: "tarehe si sahihi",
@@ -32,7 +39,13 @@ var TX = {
         forceHelp: "Kagua mistari hii. Kama una uhakika, gusa « Thibitisha hata hivyo ».",
         done: "Mistari {n} imehifadhiwa.", doneDrop: " Hasara ya mapato: {d}.", doneLoss: " Hasara: {d}.", doneStat: " (kiasi kilichopokelewa kimehifadhiwa kwenye takwimu)",
         confLoss: "Bei ya kuuza iko chini ya gharama kwa: {names}. Endelea?", sure: "Hifadhi mistari {n}?", err: "Hitilafu: ", wait: "…", none: "Hakuna bidhaa.",
-        jj: "SS", mm: "MM", aa: "MMMM" }
+        jj: "SS", mm: "MM", aa: "MMMM",
+        vBtn: "🎤 Mauzo kwa sauti", vListen: "🎤 Nasikiliza… (gusa kusimamisha)", vSayName: "Sema jina la bidhaa (au herufi).",
+        vSayPrice: "{p}: sema sasa kiasi kilichouzwa.", vLetter: "Herufi {l}: bidhaa {n}. Sema jina kamili.", vMany: "Bidhaa {n} zinafanana. Sema jina kamili.",
+        vNone: "Hakuna bidhaa inayolingana na « {t} ».", vBadPrice: "Kiasi hakieleweki: « {t} ». Sema kwa mfano: mille cinq cents.",
+        vDone: "{p}: vipande {n} kwa {m}. Kagua, kisha gusa Thibitisha.", micNone: "Kipaza sauti hakipatikani kwenye simu hii.",
+        micDenied: "Ruhusa ya kipaza sauti imekataliwa. Ruhusu kwenye mipangilio ya kivinjari.", micNoSpeech: "Sikusikia kitu. Gusa kipaza sauti ujaribu tena.",
+        micNet: "Hakuna mtandao kwa utambuzi wa sauti.", micErr: "Hitilafu ya kipaza sauti: {e}" }
 };
 function X(k, v) {
   var t = (typeof L !== "undefined" && TX[L] && TX[L][k]) || TX.fr[k] || k;
@@ -151,7 +164,7 @@ function css() {
     "#tbRoot input,#tbRoot select{padding:6px;margin:0;font-size:13px;width:64px;min-height:0;box-sizing:border-box}#tbRoot input.nm{width:110px}#tbRoot input.dt{width:36px;text-align:center}#tbRoot input.yy{width:52px}" +
     "#tbRoot input[type=checkbox]{width:22px;height:22px;padding:0;vertical-align:middle}" +
     "#tbRoot .kd{display:inline-flex;gap:10px}#tbRoot .kb{display:inline-flex;align-items:center;gap:3px;font-size:12px}#tbRoot .kb.sg{color:var(--muted);opacity:.55}" +
-    "#tbRoot tr.bad .f2{color:var(--error)}#tbRoot tr.warn .f2{color:var(--warn)}#tbRoot td.er{color:var(--error);font-weight:700}" +
+    "#tbRoot input.nm{border:2px solid var(--ok,#2ecc71);background:rgba(40,200,100,.16);width:150px}#tbRoot tr.sel .f2{color:var(--ok,#2ecc71);background:rgba(40,200,100,.2)}#tbRoot tr.bad .f2{color:var(--error)}#tbRoot tr.warn .f2{color:var(--warn)}#tbRoot td.er{color:var(--error);font-weight:700}" +
     "#tbRoot .tmsg{color:var(--error);margin:10px 0;font-size:14px}#tbRoot .tmsg.good{color:var(--ok)}" +
     "</style>");
 }
@@ -178,7 +191,7 @@ function rowRech(key, name, r, s, i, isNew) {
 function rowClass(c) { return c.err ? "bad" : (c.soft && c.soft.length ? "warn" : ""); }
 function rowVente(g, r, i) {
   var c = sellCalc(g, r), e = eligible(g)[0];
-  return '<tr class="' + rowClass(c) + '" data-key="' + esc(g.key) + '"><td class="f1">' + i + '</td><td class="f2">' + esc(g.name) + "</td>" +
+  return '<tr class="' + (rowClass(c) + (T.vKey === g.key ? " sel" : "")).trim() + '" data-key="' + esc(g.key) + '"><td class="f1">' + i + '</td><td class="f2">' + esc(g.name) + "</td>" +
     "<td>" + inp("amt", r.amt, X("amt")) + "</td><td>" + inp("price", r.price, g.price) + "</td><td>" + inp("pcs", r.pcs, c.empty ? "" : (c.shown != null ? c.shown : ""), "", 'inputmode="numeric"') + "</td>" +
     "<td>" + fmtDate(e && e.expiry_date) + '</td><td><input type="checkbox" data-tf="ok"' + (r.ok ? " checked" : "") + "></td></tr>";
 }
@@ -204,11 +217,15 @@ function paint() {
   cb.className = "main" + (T.force ? " danger" : "");
   var m = $x("tbMsg"); m.textContent = T.msg; m.className = "tmsg" + (T.good ? " good" : "");
 }
+function voiceBox() {
+  if (!SR) { return '<p class="hint">' + X("micNone") + "</p>"; }
+  return '<div style="margin:6px 0"><button type="button" id="tbVoice" class="main" data-tb="voice">' + X("vBtn") + '</button><p class="hint" id="tbVmsg"></p></div>';
+}
 async function build(mode, anchor) {
   css();
   if (T.mode !== mode) { T.mode = mode; T.n = 10; T.q = ""; T.msg = ""; T.bad = {}; T.force = false; }
   var html = '<div id="tbRoot">' + (mode === "rech" ? "<h3>" + X("title") + "</h3>" : "") +
-    '<input id="tbQ" placeholder="' + esc(X("search")) + '" autocomplete="off" value="' + esc(T.q) + '"><div class="tbw"><table><thead id="tbHead"></thead><tbody id="tbBody"><tr><td>' + X("wait") + "</td></tr></tbody></table></div><div id=\"tbMore\"></div>" +
+    (mode === "vente" ? voiceBox() : "") + '<input id="tbQ" placeholder="' + esc(X("search")) + '" autocomplete="off" value="' + esc(T.q) + '"><div class="tbw"><table><thead id="tbHead"></thead><tbody id="tbBody"><tr><td>' + X("wait") + "</td></tr></tbody></table></div><div id=\"tbMore\"></div>" +
     '<button type="button" id="tbNew" data-tb="new" style="width:100%;margin-top:10px">' + X("newp") + '</button><p id="tbMsg" class="tmsg"></p><button type="button" id="tbConf" class="main" data-tb="confirm"></button></div>';
   if (anchor) { anchor.insertAdjacentHTML("beforebegin", html); } else { sv.insertAdjacentHTML("afterbegin", html); }
   $x("tbHead").innerHTML = head();
@@ -231,6 +248,8 @@ function hook() {
       hide.push(e); var p = e.previousElementSibling; if (p && p.tagName === "LABEL") { hide.push(p); }
     });
     if ($x("vTotal")) { hide.push($x("vTotal")); }
+    var vr = sv.querySelector(".vrow"); if (vr) { hide.push(vr); }
+    if ($x("vVoiceMsg")) { hide.push($x("vVoiceMsg")); }
     hide.push(sell);
     hide.forEach(function (e) { e.style.display = "none"; });
     hide.sort(function (a, b) { return (a.compareDocumentPosition(b) & 4) ? -1 : 1; });
@@ -279,10 +298,161 @@ document.addEventListener("click", function (e) {
   if (!b || !$x("tbRoot") || !$x("tbRoot").contains(b)) { return; }
   var a = b.dataset.tb;
   if (a === "more") { T.n += 10; paint(); }
-  else if (a === "new") { T.news.unshift({ id: "n" + (++NEWID), name: "", bx: "", pc: "", bp: "", sp: "", kind: "", dd: "", mm: "", yy: "", ok: false }); paint(); }
+  else if (a === "new") { T.news.unshift({ id: "n" + (++NEWID), name: "", bx: "", pc: "", bp: "", sp: "", kind: "", dd: "", mm: "", yy: "", ok: false }); paint();
+    var ni = document.querySelector("#tbBody input.nm"); if (ni) { ni.focus(); if (ni.scrollIntoView) { ni.scrollIntoView({ block: "center" }); } } }
+  else if (a === "voice") { vStart(); }
   else if (a === "confirm") { if (T.mode === "rech") { confirmRech(); } else { confirmVente(); } }
 });
 
+
+/* ----- vente vocale : UN seul bouton, qui pilote le tableau ----- */
+var V = { on: false, rec: null, tries: 0, key: null };
+var NUMW = { zero: 0, un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9, dix: 10, onze: 11, douze: 12, treize: 13, quatorze: 14, quinze: 15, seize: 16, trente: 30, quarante: 40, cinquante: 50, soixante: 60 };
+function wordsToNumber(t) {
+  var toks = t.replace(/-/g, " ").split(" ").filter(function (x) { return x && x !== "et"; });
+  if (!toks.length) { return null; }
+  var total = 0, grp = 0, last = "", i, w;
+  for (i = 0; i < toks.length; i++) {
+    w = toks[i];
+    if (/^\d+$/.test(w)) { grp += Number(w); }
+    else if (w === "vingt" || w === "vingts") { grp = last === "quatre" ? grp - 4 + 80 : grp + 20; }
+    else if (w === "cent" || w === "cents") { grp = (grp || 1) * 100; }
+    else if (w === "mille") { total += (grp || 1) * 1000; grp = 0; }
+    else if (w === "million" || w === "millions") { total += (grp || 1) * 1000000; grp = 0; }
+    else if (NUMW.hasOwnProperty(w)) { grp += NUMW[w]; }
+    else { return null; }
+    last = w;
+  }
+  total += grp;
+  return total > 0 ? total : null;
+}
+function parsePrice(s) {
+  var t = String(s).replace(/[\s\u00a0\u202f]/g, "");
+  if (/^\d{1,3}([.,]\d{3})+$/.test(t)) { t = t.replace(/[.,]/g, ""); }
+  if (!/^\d+$/.test(t)) { return null; }
+  var n = Number(t);
+  return n > 0 ? n : null;
+}
+function parseSpokenPrice(s) {
+  var t = norm(s).replace(/francs? congolais|francs?|\bfc\b|\bcdf\b/g, " ").replace(/\s+/g, " ").trim();
+  var m = t.match(/^(\d+) cents?$/);
+  if (m && Number(m[1]) > 0) { return Number(m[1]) * 100; }
+  var n = parsePrice(t);
+  return n !== null ? n : wordsToNumber(t);
+}
+var LETTERS = { a: "a", ah: "a", b: "b", be: "b", bee: "b", bi: "b", c: "c", ce: "c", se: "c", d: "d", de: "d", e: "e", eu: "e", euh: "e", f: "f", ef: "f", effe: "f",
+  g: "g", ge: "g", je: "g", h: "h", ache: "h", hache: "h", i: "i", j: "j", ji: "j", gi: "j", k: "k", ka: "k", l: "l", el: "l", elle: "l", m: "m", em: "m", emme: "m",
+  n: "n", en: "n", enne: "n", o: "o", oh: "o", p: "p", pe: "p", q: "q", ku: "q", cu: "q", r: "r", er: "r", erre: "r", s: "s", es: "s", esse: "s",
+  t: "t", te: "t", u: "u", ha: "a", hi: "i", hu: "u", eau: "o", aux: "o", ou: "u", v: "v", ve: "v", w: "w", "double ve": "w", "double v": "w", x: "x", ix: "x", y: "y", "i grec": "y", z: "z", zed: "z", zede: "z" };
+function spokenLetter(txts) {
+  for (var i = 0; i < txts.length; i++) {
+    var t = norm(txts[i]).replace(/[^a-z ]/g, " ").replace(/\b(la lettre|lettre|commence par|qui commence par|avec|par)\b/g, " ").replace(/\s+/g, " ").trim();
+    if (LETTERS.hasOwnProperty(t)) { return LETTERS[t]; }
+  }
+  return null;
+}
+function lev(a, b) {
+  var m = a.length, n = b.length, i, j, prev = [], cur;
+  for (j = 0; j <= n; j++) { prev[j] = j; }
+  for (i = 1; i <= m; i++) {
+    cur = [i];
+    for (j = 1; j <= n; j++) { cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1)); }
+    prev = cur;
+  }
+  return prev[n];
+}
+function matchName(txt, gs) {
+  var k = norm(txt);
+  if (!k) { return { one: null }; }
+  var exact = gs.filter(function (x) { return norm(x.name) === k; });
+  var part = gs.filter(function (x) { return norm(x.name).indexOf(k) >= 0; });
+  var cont = gs.filter(function (x) { return norm(x.name) && k.indexOf(norm(x.name)) >= 0; });
+  return { one: exact.length === 1 ? exact[0] : part.length === 1 ? part[0] : (!part.length && cont.length === 1) ? cont[0] : null };
+}
+function fuzzyName(cands, gs) {
+  var best = null, bestD = 99, tie = false;
+  cands.forEach(function (c) {
+    var k = norm(c);
+    gs.forEach(function (g) {
+      var nm = norm(g.name), d = lev(k, nm), lim = Math.max(1, Math.floor(nm.length * 0.3));
+      if (d > lim) { return; }
+      if (d < bestD) { best = g; bestD = d; tie = false; }
+      else if (d === bestD && best && best.key !== g.key) { tie = true; }
+    });
+  });
+  return tie ? null : best;
+}
+function vSay(t, bad) { var m = $x("tbVmsg"); if (m) { m.textContent = t || ""; m.style.color = bad ? "var(--error)" : ""; } }
+function vBtn(on) { var b = $x("tbVoice"); if (b) { b.textContent = on ? X("vListen") : X("vBtn"); b.classList.toggle("on", !!on); } }
+function vStop() { V.on = false; if (V.rec) { try { V.rec.abort(); } catch (e0) { /* déjà arrêté */ } V.rec = null; } vBtn(false); }
+function vErr(er) {
+  return er === "not-allowed" || er === "service-not-allowed" ? X("micDenied") : er === "no-speech" ? X("micNoSpeech") : er === "network" ? X("micNet") : X("micErr", { e: er });
+}
+function hear(cb) {
+  var r = new SR(), done = false;
+  function fin(err, alts) { if (done) { return; } done = true; cb(err, alts); }
+  r.lang = "fr-FR"; r.interimResults = false; r.continuous = false; r.maxAlternatives = 5;
+  r.onresult = function (ev) { var alts = []; for (var i = 0; i < ev.results[0].length; i++) { alts.push(ev.results[0][i].transcript); } fin(null, alts); };
+  r.onerror = function (ev) { fin(ev.error || "error"); };
+  r.onend = function () { fin("no-speech"); };
+  try { r.start(); } catch (e1) { fin(String(e1.name || e1)); }
+  return r;
+}
+function vStart() {
+  if (!SR) { return vSay(X("micNone"), true); }
+  if (V.on) { return vStop(); }
+  V.on = true; V.tries = 0; V.key = null; T.vKey = null; T.force = false; vBtn(true); paint();
+  var go = function () { vAsk("name"); }, md = navigator.mediaDevices;
+  if (md && md.getUserMedia) {
+    md.getUserMedia({ audio: true }).then(function (st) { st.getTracks().forEach(function (t) { t.stop(); }); go(); })
+      .catch(function () { vStop(); vSay(X("micDenied"), true); });
+  } else { go(); }
+}
+function vAsk(step, pre) {
+  if (!V.on) { return; }
+  var g = V.key ? findG(V.key) : null;
+  vSay(pre || (step === "name" ? X("vSayName") : X("vSayPrice", { p: g ? g.name : "" })));
+  V.rec = hear(function (err, alts) {
+    V.rec = null;
+    if (!V.on) { return; }
+    if (err) { vStop(); return vSay(vErr(err), true); }
+    if (step === "name") { vName(alts); } else { vPrice(alts); }
+  });
+}
+function vName(alts) {
+  var gs = groups().filter(function (x) { return sellable(x) > 0; }), found = null, i;
+  for (i = 0; i < alts.length && !found; i++) { found = matchName(alts[i], gs).one; }
+  if (!found) { found = fuzzyName(alts, gs); }
+  var l = spokenLetter(alts);
+  if (found && !(l && norm(found.name).charAt(0) !== l)) {
+    V.key = found.key; T.vKey = found.key; T.q = found.name; T.n = 10; $x("tbQ").value = T.q; paint();
+    var row = document.querySelector('#tbBody tr[data-key="' + found.key + '"]'); if (row && row.scrollIntoView) { row.scrollIntoView({ block: "center" }); }
+    return vAsk("price");
+  }
+  V.tries++;
+  T.q = l || alts[0] || ""; T.n = 10; $x("tbQ").value = T.q; paint();
+  var cnt = list().length;
+  if (cnt === 0) { vStop(); return vSay(X("vNone", { t: alts[0] || "" }), true); }
+  if (V.tries >= 4) { vStop(); return vSay(X("vMany", { n: cnt }), true); }
+  vAsk("name", l ? X("vLetter", { l: l.toUpperCase(), n: cnt }) : X("vMany", { n: cnt }));
+}
+function vPrice(alts) {
+  var n = null, i;
+  for (i = 0; i < alts.length && n === null; i++) { n = parseSpokenPrice(alts[i]); }
+  if (n === null) {
+    V.tries++;
+    if (V.tries >= 4) { vStop(); return vSay(X("vBadPrice", { t: alts[0] || "" }), true); }
+    vSay(X("vBadPrice", { t: alts[0] || "" }), true);
+    return vAsk("price");
+  }
+  var g = findG(V.key), r = R(V.key);
+  r.amt = String(n); r.pcs = ""; r.ok = true; T.force = false; T.msg = "";
+  vStop(); paint();
+  var c = g ? sellCalc(g, r) : { err: "?" };
+  if (c.err) { vSay(g.name + " : " + c.err, true); }
+  else if (c.soft && c.soft.length) { vSay(g.name + " : " + c.soft.join(" • "), true); }
+  else { vSay(X("vDone", { p: g.name, n: c.n, m: money(n) })); }
+}
 function fail(lines) { T.good = false; T.msg = lines.join(" • "); paint(); }
 async function finish(n, extra) {
   T.rows = {}; T.news = []; T.bad = {}; T.force = false; T.good = true; T.msg = X("done", { n: n }) + (extra || "");
