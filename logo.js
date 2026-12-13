@@ -2,16 +2,9 @@
 "use strict";
 var st = document.createElement("style");
 st.textContent = [
-".minilogo svg,.biglogo svg{display:none}",
-".dklogo{display:block;width:52px;height:52px;border-radius:12px;background:#000}",
-".dkbig{display:block;width:min(300px,86%);height:auto;margin:0 auto 12px;border-radius:20px;background:#000}"
+""
 ].join("\n");
 document.head.appendChild(st);
-
-var mini = document.querySelector(".minilogo");
-if (mini) { mini.innerHTML = '<img class="dklogo" src="logo.png" alt="Dukyo">'; }
-var big = document.querySelector(".biglogo");
-if (big) { big.innerHTML = '<img class="dkbig" src="logo.png" alt="Dukyo">'; }
 
 function url(f) { return new URL(f, location.href).href; }
 document.querySelectorAll('link[rel="icon"],link[rel="apple-touch-icon"],link[rel="manifest"]').forEach(function (l) { l.remove(); });
