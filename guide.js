@@ -36,7 +36,7 @@
   function charger(cb, ko) {
     if (window.GUIDE_DATA) { D = window.GUIDE_DATA; return cb(); }
     var s = document.createElement("script");
-    s.src = "guide-data.js?v=1";
+    s.src = "guide-data.js?v=2";
     s.onload = function () { D = window.GUIDE_DATA; cb(); };
     s.onerror = ko;
     document.head.appendChild(s);
@@ -68,7 +68,7 @@
     } else {
       var c = g.chapters[idx]; title = (idx + 1) + ". " + c.t;
       h += "<h2>" + esc(c.t) + "</h2><p class=\"gdSub\">" + esc(c.intro) + "</p>";
-      c.img.forEach(function (n) { h += '<div class="gdPh"><img loading="lazy" alt="" src="gd-' + cur + "-" + n + '.webp?v=1"></div>'; });
+      c.img.forEach(function (n) { h += '<div class="gdPh"><img loading="lazy" alt="" src="gd-' + cur + "-" + n + '.webp?v=2"></div>'; });
       c.steps.forEach(function (s, i) { h += '<div class="gdSt"><span class="n">' + (i + 1) + "</span><div>" + esc(s) + "</div></div>"; });
       h += '<div class="gdTip"><b>' + esc(u.tip) + " :</b> " + esc(c.tip) + "</div>";
       h += '<div class="gdNav">';
