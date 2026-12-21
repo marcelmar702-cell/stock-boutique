@@ -34,7 +34,7 @@ oTitle:"Espace propriétaire",
 oPrivacy:"Tu vois les abonnements et les paiements. Tu ne vois jamais les produits, ventes ou dettes des boutiques.",
 sTotal:"Boutiques", sActive:"Actives", sExpired:"Abonnement fini", sBlocked:"Bloquées", sPending:"Paiements à confirmer",
 colEnd:"Fin d’abonnement", daysLeft:"jours restants", expiredWord:"expiré",
-statusActive:"Active", statusBlocked:"Bloquée", months:"mois", extend:"Prolonger",
+statusActive:"Active", statusBlocked:"Bloquée", months:"mois", extend:"Prolonger", bonus:"🎁 Bonus", bonusDays:"jours", confirmBonus:"Offrir {n} jours de bonus à cette boutique ?", bonusOk:"Bonus ajouté : {n} jours.",
 confirmExt:"Prolonger cette boutique de {n} mois ?", noShops:"Aucune boutique pour l’instant.",
 pPending:"Paiements à confirmer", noPending:"Aucun paiement en attente.", asks:"demande {n} mois",
 confirm:"Confirmer", reject:"Refuser", confirmPay:"Confirmer ce paiement et prolonger de {n} mois ?", confirmRej:"Refuser cette demande ?",
@@ -61,7 +61,7 @@ oTitle:"Espace ya propriétaire",
 oPrivacy:"Unaona abonnements na paiements. Huoni kamwe produits, ventes wala dettes za boutiques.",
 sTotal:"Boutiques", sActive:"Zinafanya kazi", sExpired:"Abonnement imeisha", sBlocked:"Zimebloqués", sPending:"Paiements za kuconfirmer",
 colEnd:"Mwisho wa abonnement", daysLeft:"siku zimebaki", expiredWord:"imeisha",
-statusActive:"Inafanya kazi", statusBlocked:"Imebloqué", months:"mois", extend:"Ongeza",
+statusActive:"Inafanya kazi", statusBlocked:"Imebloqué", months:"mois", extend:"Ongeza", bonus:"🎁 Bonus", bonusDays:"siku", confirmBonus:"Kupa boutique hii siku {n} za bonus?", bonusOk:"Bonus imeongezwa: siku {n}.",
 confirmExt:"Kuongeza boutique hii mois {n} ?", noShops:"Hakuna boutique bado.",
 pPending:"Paiements za kuconfirmer", noPending:"Hakuna paiement ya kusubiri.", asks:"anaomba mois {n}",
 confirm:"Confirmer", reject:"Kataa", confirmPay:"Kuconfirmer paiement hii na kuongeza mois {n} ?", confirmRej:"Kukataa ombi hili ?",
@@ -93,6 +93,9 @@ function daysLeft(end) {
   if (!end) { return -9999; }
   var b = new Date(); b.setHours(0, 0, 0, 0);
   return Math.round((new Date(end + "T00:00:00") - b) / 864e5);
+}
+function optsDays(list) {
+  return list.map(function (m) { return '<option value="' + m + '">' + m + " " + tx("bonusDays") + "</option>"; }).join("");
 }
 function opts(list) {
   return list.map(function (m) { return '<option value="' + m + '">' + m + " " + tx("months") + "</option>"; }).join("");
@@ -168,7 +171,9 @@ function vAbo() {
     h += '<div class="shopc"><div class="n">' + esc(s.name) + '</div><div class="m">' + esc(s.email || "") + "</div>" +
       '<div class="m">' + tx("colEnd") + " : " + fmt(s.subscription_end) + "</div><div>" + etat(s) + "</div>" +
       '<div class="row"><select id="m_' + s.id + '">' + opts([1, 2, 3, 6, 12]) + '</select>' +
-      '<button class="small" type="button" data-a="ext" data-id="' + s.id + '">' + tx("extend") + "</button></div></div>";
+      '<button class="small" type="button" data-a="ext" data-id="' + s.id + '">' + tx("extend") + "</button></div>" +
+      '<div class="row"><select id="b_' + s.id + '">' + optsDays([3, 7, 14, 30]) + '</select>' +
+      '<button class="small" type="button" data-a="bonus" data-id="' + s.id + '">' + tx("bonus") + "</button></div></div>";
   });
   return h + logoutBtn();
 }
@@ -338,6 +343,10 @@ document.addEventListener("click", async function (e) {
   else if (a === "ext") {
     var n = parseInt($x("m_" + id).value, 10);
     if (confirm(tx("confirmExt", { n: n })) && await run("extend_shop", { p_shop: id, p_months: n })) { await refreshOwner(); }
+  }
+  else if (a === "bonus") {
+    var bn = parseInt($x("b_" + id).value, 10);
+    if (confirm(tx("confirmBonus", { n: bn })) && await run("bonus_days", { p_shop: id, p_days: bn })) { await refreshOwner(); msg(tx("bonusOk", { n: bn })); }
   }
   else if (a === "ok") {
     var m = parseInt($x("c_" + id).value, 10);

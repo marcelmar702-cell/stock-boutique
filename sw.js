@@ -1,6 +1,6 @@
 /* Service worker Dukyo : réseau d'abord, toujours la version la plus récente quand il y a Internet.
    Hors connexion : la dernière version reçue. Changer CACHE vide les anciennes copies. */
-var CACHE = "dukyo-v3";
+var CACHE = "dukyo-v4";
 self.addEventListener("install", function () { self.skipWaiting(); });
 self.addEventListener("activate", function (e) {
   e.waitUntil(caches.keys().then(function (ks) {

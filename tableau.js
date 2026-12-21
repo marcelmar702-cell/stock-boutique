@@ -31,7 +31,11 @@ var TX = {
         rBoxes: "{p} : combien de boîtes ?", rPieces: "{p} : combien de pièces par boîte ? (dis « pareil » pour garder {v})",
         rBoxPrice: "{p} : prix d’une boîte ? (dis « pareil » pour garder {v})", rSell: "{p} : prix de vente d’une pièce ? (dis « pareil » pour garder {v})",
         rDate: "{p} : date d’expiration ? Exemple : vingt janvier deux mille vingt-sept (ou dis « aucune »).", rBad: "Je n’ai pas compris « {t} ».",
-        rDone: "{p} : rempli. Vérifie, puis confirme la recharge." },
+        rDone: "{p} : rempli. Vérifie, puis confirme la recharge.",
+        meas: "📏 À la mesure", bagPrice: "Prix d’achat du sac", eBag: "prix d’achat du sac",
+        bagOpen: "Un sac est déjà en cours pour « {p} ». Touche « Sac terminé » dans Statistiques avant d’en commencer un autre.",
+        eNameNormal: "« {p} » existe déjà comme produit normal.", eNameMeasure: "« {p} » existe déjà comme produit à la mesure.",
+        vDoneM: "{p} : {m}. Vérifie, puis touche Confirmer." },
   sw: { title: "Bidhaa", mRech: "Kujaza stoku", mVente: "Mauzo", search: "Tafuta bidhaa…", n: "Na.", prod: "Bidhaa", bx: "Masanduku", pc: "Vipande/sanduku",
         bp: "Bei ya sanduku", sp: "Bei ya kipande", kind: "Aina", date: "Tarehe ya kuisha muda", amt: "Kiasi kilichouzwa", pcs: "Vipande", first: "Uza kwanza", ok: "SAWA",
         food: "Chakula", cosmetic: "Vipodozi", other: "Nyingine", more: "Ona 10 zaidi ({n} zimebaki)", newp: "+ Bidhaa mpya", name: "✏ Andika jina hapa",
@@ -55,7 +59,11 @@ var TX = {
         rBoxes: "{p}: masanduku mangapi?", rPieces: "{p}: vipande vingapi kwa sanduku? (sema « pareil » kuweka {v})",
         rBoxPrice: "{p}: bei ya sanduku moja? (sema « pareil » kuweka {v})", rSell: "{p}: bei ya kuuza kipande kimoja? (sema « pareil » kuweka {v})",
         rDate: "{p}: tarehe ya kuisha muda? Mfano: vingt janvier deux mille vingt-sept (au sema « aucune »).", rBad: "Sikuelewa « {t} ».",
-        rDone: "{p}: imejazwa. Kagua, kisha thibitisha kujaza." }
+        rDone: "{p}: imejazwa. Kagua, kisha thibitisha kujaza.",
+        meas: "📏 Kwa kipimo", bagPrice: "Bei ya kununua gunia", eBag: "bei ya kununua gunia",
+        bagOpen: "Gunia la « {p} » bado linaendelea. Gusa « Gunia limeisha » kwenye Takwimu kabla ya kuanza jingine.",
+        eNameNormal: "« {p} » tayari ipo kama bidhaa ya kawaida.", eNameMeasure: "« {p} » tayari ipo kama bidhaa ya kipimo.",
+        vDoneM: "{p}: {m}. Kagua, kisha gusa Thibitisha." }
 };
 function X(k, v) {
   var t = (typeof L !== "undefined" && TX[L] && TX[L][k]) || TX.fr[k] || k;
@@ -83,6 +91,7 @@ function groups() {
     var k = norm(l.name);
     if (!m[k]) { m[k] = { key: k, name: l.name, lots: [], qty: 0, price: 0, last: "", kind: "", latest: null }; ks.push(k); }
     var g = m[k]; g.lots.push(l); g.qty += l.quantity;
+    if (l.by_measure) { g.measure = true; }
     if (l.kind && !g.kind) { g.kind = l.kind; }
     if (String(l.created_at) > g.last) { g.last = String(l.created_at); g.price = Number(l.sell_price); g.latest = l; }
   });
@@ -123,6 +132,12 @@ function dateOf(r) {
   if (t.getFullYear() !== y || t.getMonth() !== m - 1 || t.getDate() !== d) { return { err: X("eDate") }; }
   return { v: y + "-" + (m < 10 ? "0" : "") + m + "-" + (d < 10 ? "0" : "") + d };
 }
+function checkMeasure(name, r, s) {
+  if (!String(name).trim()) { return { err: X("eName") }; }
+  var bp = num(r.bp !== "" ? r.bp : s.bp);
+  if (bp === null || isNaN(bp) || !(bp > 0)) { return { err: X("eBag") }; }
+  return { d: { name: String(name).trim(), bp: bp, kind: r.kind || s.kind || null, measure: true } };
+}
 function checkRech(name, r, s) {
   if (!String(name).trim()) { return { err: X("eName") }; }
   var bx = parseInt(r.bx, 10), pc = parseInt(r.pc !== "" ? r.pc : s.pc, 10);
@@ -136,6 +151,13 @@ function checkRech(name, r, s) {
 }
 /* Vente : erreurs bloquantes (hard) et alertes qu'on peut confirmer quand même (soft). */
 function sellCalc(g, r) {
+  if (g.measure) {
+    var ma = num(r.amt);
+    if (ma === null) { return { empty: true, soft: [] }; }
+    if (isNaN(ma) || ma <= 0) { return { err: X("eAmt"), soft: [] }; }
+    if (!eligible(g).length) { return { err: X("eStock", { s: 0 }), soft: [] }; }
+    return { n: 1, p: ma, amt: ma, cost: 0, shown: "", soft: [], drop: 0, loss: 0, measure: true };
+  }
   var amt = num(r.amt), p = num(r.price !== "" ? r.price : g.price);
   if (amt === null) { return { empty: true, soft: [] }; }
   if (isNaN(amt) || amt <= 0) { return { err: X("eAmt"), soft: [] }; }
@@ -191,20 +213,31 @@ function inp(f, v, ph, cls, extra) {
   return '<input data-tf="' + f + '" value="' + esc(v) + '" placeholder="' + esc(ph) + '" ' + im + (cls ? 'class="' + cls + '" ' : "") + (extra || "") + ">";
 }
 function rowRech(key, name, r, s, i, isNew) {
+  var gm = isNew ? null : findG(key), meas = isNew ? !!r.meas : !!(gm && gm.measure);
   var bad = (T.bad[key] ? "bad" : "") + (T.mKey === key ? " sel" : "");
-  return '<tr class="' + bad + '" data-key="' + esc(key) + '"><td class="f1">' + i + '</td><td class="f2">' +
-    (isNew ? '<input class="nm" data-tf="name" value="' + esc(r.name || "") + '" placeholder="' + esc(X("name")) + '">' : esc(name)) + "</td>" +
-    "<td>" + inp("bx", r.bx, X("bx"), "", 'inputmode="numeric"') + "</td><td>" + inp("pc", r.pc, s.pc, "", 'inputmode="numeric"') + "</td><td>" + inp("bp", r.bp, s.bp) + "</td><td>" + inp("sp", r.sp, s.sp) + "</td>" +
-    '<td data-kcell="1">' + kindBoxes(r, s) + "</td><td>" + inp("dd", r.dd, X("jj"), "dt", 'maxlength="2" inputmode="numeric"') + inp("mm", r.mm, X("mm"), "dt", 'maxlength="2" inputmode="numeric"') + inp("yy", r.yy, X("aa"), "yy", 'maxlength="4" inputmode="numeric"') + "</td>" +
-    '<td><button type="button" class="mic" data-tb="mic" aria-label="micro">' + (T.mKey === key ? "⏹" : "🎤") + '</button></td>' +
+  var dash = "<td>—</td>";
+  var nameCell = isNew
+    ? '<input class="nm" data-tf="name" value="' + esc(r.name || "") + '" placeholder="' + esc(X("name")) + '"><br><label class="kb"><input type="checkbox" data-tf="meas"' + (r.meas ? " checked" : "") + ">" + X("meas") + "</label>"
+    : esc(name) + (meas ? " 📏" : "");
+  var mid = meas
+    ? dash + dash + "<td>" + inp("bp", r.bp, s.bp || X("bagPrice")) + "</td>" + dash
+    : "<td>" + inp("bx", r.bx, X("bx"), "", 'inputmode="numeric"') + "</td><td>" + inp("pc", r.pc, s.pc, "", 'inputmode="numeric"') + "</td><td>" + inp("bp", r.bp, s.bp) + "</td><td>" + inp("sp", r.sp, s.sp) + "</td>";
+  var dateCell = meas ? dash : "<td>" + inp("dd", r.dd, X("jj"), "dt", 'maxlength="2" inputmode="numeric"') + inp("mm", r.mm, X("mm"), "dt", 'maxlength="2" inputmode="numeric"') + inp("yy", r.yy, X("aa"), "yy", 'maxlength="4" inputmode="numeric"') + "</td>";
+  var micCell = meas ? "<td></td>" : '<td><button type="button" class="mic" data-tb="mic" aria-label="micro">' + (T.mKey === key ? "⏹" : "🎤") + "</button></td>";
+  return '<tr class="' + bad + '" data-key="' + esc(key) + '"><td class="f1">' + i + '</td><td class="f2">' + nameCell + "</td>" + mid +
+    '<td data-kcell="1">' + kindBoxes(r, s) + "</td>" + dateCell + micCell +
     '<td><input type="checkbox" data-tf="ok"' + (r.ok ? " checked" : "") + "></td></tr>";
 }
 function rowClass(c) { return c.err ? "bad" : (c.soft && c.soft.length ? "warn" : ""); }
 function rowVente(g, r, i) {
   var c = sellCalc(g, r), e = eligible(g)[0];
-  return '<tr class="' + (rowClass(c) + (T.vKey === g.key ? " sel" : "")).trim() + '" data-key="' + esc(g.key) + '"><td class="f1">' + i + '</td><td class="f2">' + esc(g.name) + "</td>" +
-    "<td>" + inp("amt", r.amt, X("amt")) + "</td><td>" + inp("price", r.price, g.price) + "</td><td>" + inp("pcs", r.pcs, c.empty ? "" : (c.shown != null ? c.shown : ""), "", 'inputmode="numeric"') + "</td>" +
-    "<td>" + fmtDate(e && e.expiry_date) + '</td><td><input type="checkbox" data-tf="ok"' + (r.ok ? " checked" : "") + "></td></tr>";
+  var mid = g.measure
+    ? "<td>—</td><td>—</td>"
+    : "<td>" + inp("price", r.price, g.price) + "</td><td>" + inp("pcs", r.pcs, c.empty ? "" : (c.shown != null ? c.shown : ""), "", 'inputmode="numeric"') + "</td>";
+  var first = g.measure ? "📏" : fmtDate(e && e.expiry_date);
+  return '<tr class="' + (rowClass(c) + (T.vKey === g.key ? " sel" : "")).trim() + '" data-key="' + esc(g.key) + '"><td class="f1">' + i + '</td><td class="f2">' + esc(g.name) + (g.measure ? " 📏" : "") + "</td>" +
+    "<td>" + inp("amt", r.amt, X("amt")) + "</td>" + mid +
+    "<td>" + first + '</td><td><input type="checkbox" data-tf="ok"' + (r.ok ? " checked" : "") + "></td></tr>";
 }
 function head() {
   if (T.mode === "rech") { return '<tr><th class="f1">' + X("n") + '</th><th class="f2">' + X("prod") + "</th><th>" + X("bx") + "</th><th>" + X("pc") + "</th><th>" + X("bp") + "</th><th>" + X("sp") + "</th><th>" + X("kind") + "</th><th>" + X("date") + "</th><th>" + X("mic") + "</th><th>" + X("ok") + "</th></tr>"; }
@@ -280,7 +313,7 @@ function refreshSell(tr) {
   var o = rowOf(tr), g = findG(o.key); if (!g) { return; }
   var c = sellCalc(g, o.r), pi = tr.querySelector('[data-tf="pcs"]');
   tr.className = rowClass(c);
-  pi.placeholder = c.empty ? "" : (c.shown != null ? c.shown : "");
+  if (pi) { pi.placeholder = c.empty ? "" : (c.shown != null ? c.shown : ""); }
 }
 function refreshKind(tr) {
   var o = rowOf(tr), g = o.nw ? null : findG(o.key), s = g ? sugg(g) : { kind: "" };
@@ -302,6 +335,7 @@ document.addEventListener("change", function (e) {
   var tr = t.closest("tr"), o = rowOf(tr);
   resetForce();
   if (t.dataset.tf === "ok") { o.r.ok = t.checked; }
+  else if (t.dataset.tf === "meas") { o.r.meas = t.checked; paint(); }
   else if (t.dataset.tf === "kind") { o.r.kind = t.checked ? t.dataset.kv : ""; refreshKind(tr); }
 });
 document.addEventListener("click", function (e) {
@@ -474,6 +508,7 @@ function vPrice(alts) {
   var c = g ? sellCalc(g, r) : { err: "?" };
   if (c.err) { vSay(g.name + " : " + c.err, true); }
   else if (c.soft && c.soft.length) { vSay(g.name + " : " + c.soft.join(" • "), true); }
+  else if (c.measure) { vSay(X("vDoneM", { p: g.name, m: money(n) })); }
   else { vSay(X("vDone", { p: g.name, n: c.n, m: money(n) })); }
 }
 
@@ -572,15 +607,15 @@ async function confirmRech() {
   if (T.busy) { return; }
   var g = groups(), todo = [], errs = [], loss = [];
   T.bad = {};
-  var items = T.news.map(function (nw) { return { key: nw.id, name: nw.name, r: nw, s: { pc: "", bp: "", sp: "", kind: "" } }; })
-    .concat(g.map(function (x) { return { key: x.key, name: x.name, r: R(x.key), s: sugg(x) }; }));
+  var items = T.news.map(function (nw) { return { key: nw.id, name: nw.name, r: nw, s: { pc: "", bp: "", sp: "", kind: "" }, meas: !!nw.meas }; })
+    .concat(g.map(function (x) { return { key: x.key, name: x.name, r: R(x.key), s: sugg(x), meas: !!x.measure }; }));
   var i = 0;
   items.forEach(function (it) {
     i++;
     if (!it.r.ok) { return; }
-    var c = checkRech(it.name, it.r, it.s);
+    var c = it.meas ? checkMeasure(it.name, it.r, it.s) : checkRech(it.name, it.r, it.s);
     if (c.err) { T.bad[it.key] = 1; errs.push(X("badLine", { n: i, name: it.name || "?", err: c.err })); }
-    else { todo.push(c.d); if (c.d.sp < c.d.bp / c.d.pc) { loss.push(c.d.name); } }
+    else { todo.push(c.d); if (!c.d.measure && c.d.sp < c.d.bp / c.d.pc) { loss.push(c.d.name); } }
   });
   if (errs.length) { return fail(errs); }
   if (!todo.length) { return fail([X("needOne")]); }
@@ -592,7 +627,13 @@ async function confirmRech() {
       var d = todo[k]; await fetchProds();
       var kk = norm(d.name), same = T.prods.filter(function (l) { return norm(l.name) === kk; }), name = same.length ? same[0].name : d.name, unit = d.bp / d.pc, qty = d.bx * d.pc;
       var twin = same.filter(function (l) { return (l.expiry_date || null) === d.date && Math.abs(Number(l.buy_price) - unit) < 0.005 && (l.pieces_per_box || 1) === d.pc; })[0], r;
-      if (twin) { var up = { quantity: twin.quantity + qty, sell_price: d.sp }; if (d.kind) { up.kind = d.kind; } r = await db.from("products").update(up).eq("id", twin.id); }
+      if (!d.measure && same.some(function (l) { return l.by_measure; })) { throw new Error(X("eNameMeasure", { p: d.name })); }
+      if (d.measure) {
+        if (same.length && !same.some(function (l) { return l.by_measure; })) { throw new Error(X("eNameNormal", { p: d.name })); }
+        if (same.some(function (l) { return l.by_measure && l.quantity > 0; })) { throw new Error(X("bagOpen", { p: name })); }
+        r = await db.from("products").insert({ shop_id: shopId, name: name, quantity: 1, expiry_date: null, buy_price: d.bp, sell_price: 0, pieces_per_box: 1, kind: d.kind, by_measure: true });
+      }
+      else if (twin) { var up = { quantity: twin.quantity + qty, sell_price: d.sp }; if (d.kind) { up.kind = d.kind; } r = await db.from("products").update(up).eq("id", twin.id); }
       else { r = await db.from("products").insert({ shop_id: shopId, name: name, quantity: qty, expiry_date: d.date, buy_price: unit, sell_price: d.sp, pieces_per_box: d.pc, kind: d.kind }); }
       if (r.error) { throw new Error(r.error.message); }
       done++;
@@ -624,6 +665,12 @@ async function confirmVente() {
     for (var k = 0; k < todo.length; k++) {
       await fetchProds();
       var c2 = todo[k].c, g = findG(todo[k].key), lots = g ? eligible(g) : [], left = c2.n, amtLeft = c2.amt;
+      if (c2.measure) {
+        if (!lots.length) { throw new Error(X("eStock", { s: 0 })); }
+        var rm = await db.from("sales").insert({ shop_id: shopId, product_id: lots[0].id, product_name: g.name, qty: 1, amount: c2.amt, cost: c2.amt });
+        if (rm.error) { throw new Error(rm.error.message); }
+        done++; continue;
+      }
       var avail = lots.reduce(function (a, l) { return a + l.quantity; }, 0);
       if (avail < left) { throw new Error(X("eStock", { s: avail })); }
       for (var j = 0; j < lots.length && left > 0; j++) {

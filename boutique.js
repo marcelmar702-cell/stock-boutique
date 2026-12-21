@@ -448,7 +448,7 @@ async function cancelSale(id) {
   var s = SL.filter(function (x) { return x.id === id; })[0];
   if (!s || !confirm(X("confCancel"))) { return; }
   var lot = P.filter(function (l) { return l.id === s.product_id; })[0];
-  if (lot) {
+  if (lot && !lot.by_measure) {
     var u = await db.from("products").update({ quantity: lot.quantity + (s.qty || 1) }).eq("id", lot.id);
     if (u.error) { return msg(u.error.message); }
   }
