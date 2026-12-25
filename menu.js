@@ -15,10 +15,10 @@ function T(k) { var l = (typeof L !== "undefined" && TX[L]) ? L : "fr"; return T
 var HIDE = [
   '[data-go="home"]', '[data-go="prod"]', '[data-go="ven"]', '[data-go="det"]', '[data-go="stat"]',
   '[data-xm="profile"]', '[data-xm="support"]', '[data-xm="feedback"]', '[data-xm="privacy"]', '[data-xm="terms"]',
-  '[data-xw="chg"]', '[data-xn]'
+  '[data-xw="chg"]', '[data-xn]', '[data-xc]'
 ];
 var GROUPS = {
-  profil: ['[data-xm="profile"]', '[data-xw="chg"]', '[data-xm="privacy"]', '[data-xm="terms"]'],
+  profil: ['[data-xm="profile"]', '[data-xw="chg"]', '[data-xm="privacy"]', '[data-xm="terms"]', '[data-xc="color"]', '[data-xc="box"]'],
   aide: ['[data-xn]', '[data-xm="support"]', '[data-xm="feedback"]']
 };
 var ORDER = ['[data-lens]', '[data-go="abo"]', '[data-xs="restock"]', '[data-xs="advice"]',
