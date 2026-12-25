@@ -169,8 +169,55 @@ async function load() {
   var t0 = new Date(); t0.setHours(0, 0, 0, 0);
   var c = await db.from("sales").select("*").eq("shop_id", shopId).gte("created_at", t0.toISOString()).order("created_at", { ascending: false });
   SL = c.data || [];
+  await loadSetup();
 }
 async function reload() { await load(); render(); }
+
+/* ---------- Premiers produits (boutique nouvelle) ---------- */
+var NEW = false, RESCUE = false;
+var PT = {
+  fr: { card: "Ajoutez les produits de votre boutique", cardTxt: "Ajoutez les boîtes fermées et aussi les boîtes déjà ouvertes.", go: "Ajouter mes produits",
+    title: "Mes premiers produits", note: "Cette page sert seulement au début. Ajoutez tous vos produits, même les boîtes déjà ouvertes. Quand vous avez fini, touchez « J'ai tout ajouté ».",
+    full: "Boîtes pleines", rest: "Pièces qui restent dans la boîte ouverte (0 s'il n'y en a pas)", add: "Enregistrer ce produit", done: "J'ai tout ajouté",
+    ask: "Avez-vous tout ajouté ?\n\nCette page va disparaître. Vérifiez vos boîtes déjà ouvertes.", badRest: "Les pièces restantes doivent être moins qu'une boîte pleine.",
+    total: "Total : ", pcs: " pièces", name: "Produit", back: "Fermer" },
+  sw: { card: "Ongeza bidhaa za duka lako", cardTxt: "Ongeza boksi zilizofungwa na pia boksi zilizokwisha funguliwa.", go: "Ongeza bidhaa zangu",
+    title: "Bidhaa zangu za kwanza", note: "Ukurasa huu ni wa mwanzo tu. Ongeza bidhaa zako zote, hata boksi zilizofunguliwa. Ukimaliza, gusa « Nimeongeza zote ».",
+    full: "Boksi zilizojaa", rest: "Vipande vilivyobaki katika boksi iliyofunguliwa (0 kama haipo)", add: "Hifadhi bidhaa hii", done: "Nimeongeza zote",
+    ask: "Umeongeza bidhaa zote?\n\nUkurasa huu utatoweka. Angalia boksi zako zilizofunguliwa.", badRest: "Vipande vilivyobaki lazima viwe chini ya boksi moja.",
+    total: "Jumla : ", pcs: " vipande", name: "Bidhaa", back: "Funga" }
+};
+function PX(k) { return PT[(typeof L !== "undefined" && PT[L]) ? L : "fr"][k]; }
+async function loadSetup() {
+  /* colonne absente ou erreur : on ne montre rien */
+  var r = await db.from("shops").select("setup_done").eq("id", shopId).single();
+  NEW = !!(r.data && r.data.setup_done === false);
+}
+function firstCard() {
+  if (!NEW) { return ""; }
+  return '<div style="border:2px solid var(--accent);border-radius:14px;padding:14px;margin:10px 0"><h3 style="margin-top:0">' + PX("card") + '</h3><p class="hint">' + PX("cardTxt") +
+    '</p><button class="main" type="button" data-s="nav" data-v="prod">' + PX("go") + "</button></div>";
+}
+function vPremiers() {
+  function f(id, label, type, val) {
+    return '<label class="lb" for="' + id + '">' + label + '</label><input id="' + id + '" type="' + type + '"' + (type === "number" ? ' inputmode="decimal"' : "") + ' value="' + val + '">';
+  }
+  var rows = groups().map(function (g) {
+    var full = 0, open = 0;
+    g.lots.forEach(function (l) { var pc = l.pieces_per_box || 1; full += Math.floor(l.quantity / pc); open += l.quantity % pc; });
+    return "<tr><td>" + esc(g.name) + "</td><td>" + full + "</td><td>" + open + "</td><td>" + g.qty + "</td></tr>";
+  }).join("");
+  return "<h3>" + PX("title") + '</h3><p class="hint">' + PX("note") + "</p>" +
+    f("sNom", X("fName"), "text", "") +
+    '<label class="lb" for="sType">' + X("fKind") + '</label><select id="sType" class="champ">' + kindOpts("") + "</select>" +
+    f("sPieces", X("fPieces"), "number", "1") + f("sBoites", PX("full"), "number", "0") + f("sReste", PX("rest"), "number", "0") +
+    f("sPrixBoite", X("fBoxPrice"), "number", "") + f("sPrixVente", X("fSell"), "number", "") + f("sDate", X("fDate"), "date", "") +
+    '<p class="hint" id="sResume"></p><button class="main" type="button" data-s="addlot">' + PX("add") + "</button>" +
+    '<table style="width:100%;margin-top:18px;font-size:13px;text-align:left"><tr><th>' + PX("name") + "</th><th>" + PX("full") + "</th><th>+</th><th>=</th></tr>" + rows + "</table>" +
+    '<button class="main" type="button" data-s="' + (NEW ? "fini" : "fermer") + '">' + PX(NEW ? "done" : "back") + "</button>";
+}
+/* porte de secours, depuis le menu Profil */
+window.dukyoPremiers = function () { RESCUE = true; V = "prod"; render(); window.scrollTo(0, 0); };
 
 /* Un produit = un nom. Chaque arrivage avec sa date = un lot du même produit. */
 var KINDS = ["food", "cosmetic", "other"];
@@ -304,7 +351,7 @@ function vHome() {
   if (low) { h += '<div class="lowmsg">' + X("lowMsg", { n: low }) + "</div>"; }
   h += '<div class="stats">' + stat(gs.length, "stProd") + stat(money(value), "stValue") + stat(money(sales), "stSales") +
     stat(money(gain), "stProfit") + stat(money(owed), "stDebts") + "</div>";
-  return h;
+  return firstCard() + h;
 }
 
 /* ---------- Produits ---------- */
@@ -328,11 +375,14 @@ function listHtml() {
 function resume() {
   var bx = parseInt($x("sBoites").value, 10), pc = parseInt($x("sPieces").value, 10);
   var bp = parseFloat($x("sPrixBoite").value), sp = parseFloat($x("sPrixVente").value), el = $x("sResume");
+  var re = $x("sReste"), rest = re ? (parseInt(re.value, 10) || 0) : 0;
+  if (re && pc >= 1 && bx >= 0) { el.textContent = PX("total") + (bx * pc + rest) + PX("pcs"); return; }
   if (!(bx >= 1) || !(pc >= 1) || isNaN(bp) || isNaN(sp)) { el.textContent = ""; return; }
   var unit = bp / pc, m = sp - unit, r = sp > 0 ? Math.round(m / sp * 100) : 0;
   el.textContent = X("sumTxt", { p: bx * pc, c: money(unit), m: money(m), r: r }) + (m < 0 ? " " + X("sumLoss") : "");
 }
 function vProd() {
+  if (NEW || RESCUE) { return vPremiers(); }
   var dl = groups().map(function (g) { return '<option value="' + esc(g.name) + '">'; }).join("");
   return "<h3>" + X("recTitle") + '</h3><p class="hint">' + X("recHelp") + "</p>" + voiceStockHtml() +
     '<label class="lb" for="sNom">' + X("fName") + '</label><input id="sNom" list="dlNom" autocomplete="off"><datalist id="dlNom">' + dl + "</datalist>" +
@@ -351,8 +401,10 @@ async function addLot() {
   if (!name) { return msg(X("needName")); }
   var bx = parseInt($x("sBoites").value, 10), pc = parseInt($x("sPieces").value, 10);
   var bp = parseFloat($x("sPrixBoite").value), sp = parseFloat($x("sPrixVente").value);
-  if (!(bx >= 1) || !(pc >= 1) || !(bp >= 0) || !(sp >= 0)) { return msg(X("badNum")); }
-  var unit = bp / pc, qty = bx * pc, date = $x("sDate").value || null, kind = $x("sType").value || null;
+  var re = $x("sReste"), rest = re ? Number(re.value || 0) : 0;
+  if (!(bx >= 0) || !(pc >= 1) || !(bp >= 0) || !(sp >= 0) || !(rest >= 0) || rest % 1 !== 0 || bx * pc + rest < 1) { return msg(X("badNum")); }
+  if (re && rest > 0 && rest >= pc) { return msg(PX("badRest")); }
+  var unit = bp / pc, qty = bx * pc + rest, date = $x("sDate").value || null, kind = $x("sType").value || null;
   if (sp < unit && !confirm(X("confLoss"))) { return; }
   var k = norm(name), same = P.filter(function (l) { return norm(l.name) === k; });
   if (same.length) { name = same[0].name; }
@@ -1043,7 +1095,7 @@ ouvrirBienvenue = function () {
 
 document.addEventListener("input", function (e) {
   var id = e.target.id;
-  if (id === "sBoites" || id === "sPieces" || id === "sPrixBoite" || id === "sPrixVente") { resume(); }
+  if (id === "sBoites" || id === "sReste" || id === "sPieces" || id === "sPrixBoite" || id === "sPrixVente") { resume(); }
   else if (id === "fProd") { $x("listProd").innerHTML = listHtml(); }
   else if (id === "vQte" || id === "vPrix") { vTotal(); }
   else if (id === "vRech") { vFill(); }
@@ -1091,6 +1143,14 @@ document.addEventListener("click", async function (e) {
   else if (a === "seeExp") { showExp = true; render(); }
   else if (a === "hideExp") { showExp = false; render(); }
   else if (a === "addlot") { await addLot(); }
+  else if (a === "fini") {
+    if (confirm(PX("ask"))) {
+      var rf = await db.from("shops").update({ setup_done: true }).eq("id", shopId);
+      if (rf.error) { return msg(rf.error.message); }
+      NEW = false; RESCUE = false; V = "home"; render();
+    }
+  }
+  else if (a === "fermer") { RESCUE = false; render(); }
   else if (a === "dellot") {
     if (confirm(X("confDelLot"))) {
       var r = await db.from("products").delete().eq("id", id);
