@@ -278,7 +278,7 @@ async function build(mode, anchor) {
 }
 /* Onglet Produits : recharge. Onglet Ventes : vente. Chacun garde sa propre page. */
 function hook() {
-  if (sv.querySelector("#tbRoot")) { return; }
+  if (sv.querySelector("#tbRoot") || sv.querySelector("#sReste")) { return; } /* #sReste : page des premiers produits */
   var add = sv.querySelector('[data-s="addlot"]'), sell = sv.querySelector('[data-s="sell"]');
   if (add) {
     var kids = Array.prototype.slice.call(sv.children), idx = kids.indexOf(add);

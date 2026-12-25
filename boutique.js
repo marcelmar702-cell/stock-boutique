@@ -217,6 +217,7 @@ function vPremiers() {
     '<button class="main" type="button" data-s="' + (NEW ? "fini" : "fermer") + '">' + PX(NEW ? "done" : "back") + "</button>";
 }
 /* porte de secours, depuis le menu Profil */
+document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest('#shopBar [data-s="nav"]')) { RESCUE = false; } }, true);
 window.dukyoPremiers = function () { RESCUE = true; V = "prod"; render(); window.scrollTo(0, 0); };
 
 /* Un produit = un nom. Chaque arrivage avec sa date = un lot du même produit. */
