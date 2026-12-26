@@ -1146,9 +1146,9 @@ document.addEventListener("click", async function (e) {
   else if (a === "addlot") { await addLot(); }
   else if (a === "fini") {
     if (confirm(PX("ask"))) {
-      var rf = await db.from("shops").update({ setup_done: true }).eq("id", shopId);
-      if (rf.error) { return msg(rf.error.message); }
-      NEW = false; RESCUE = false; V = "home"; render();
+      var rf = await db.rpc("finish_setup", { p_shop: shopId });
+      if (rf.error || rf.data !== true) { return alert("Erreur, rien n'est enregistré : " + (rf.error ? rf.error.message : "boutique non autorisée")); }
+      NEW = false; RESCUE = false; V = "prod"; render(); window.scrollTo(0, 0);
     }
   }
   else if (a === "fermer") { RESCUE = false; render(); }
